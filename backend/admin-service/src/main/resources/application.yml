@@ -1,0 +1,20 @@
+server:
+  port: 8102
+
+spring:
+  application:
+    name: admin-service
+  config:
+    import: optional:nacos:common.yml
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 127.0.0.1:8848
+        namespace: dev
+      config:
+        server-addr: 127.0.0.1:8848
+        namespace: dev
+
+# 管理端领域库（账号/角色/权限/数据权限），数据源模板来自 common.yml
+db:
+  name: massage_admin

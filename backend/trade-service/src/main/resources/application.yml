@@ -1,0 +1,20 @@
+server:
+  port: 8105
+
+spring:
+  application:
+    name: trade-service
+  config:
+    import: optional:nacos:common.yml
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 127.0.0.1:8848
+        namespace: dev
+      config:
+        server-addr: 127.0.0.1:8848
+        namespace: dev
+
+# 本服务数据库名（数据源其余配置见公共配置 common.yml）
+db:
+  name: massage_trade

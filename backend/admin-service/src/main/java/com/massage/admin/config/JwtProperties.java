@@ -1,0 +1,25 @@
+package com.massage.admin.config;
+
+import lombok.Data;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.stereotype.Component;
+
+/**
+ * 管理端 JWT 配置（nacos / 本地 yml 可覆盖 massage.admin.jwt.*）。
+ * 非对称签名（RS256）：私钥仅本服务持有（签发），公钥可下发至网关做统一验签。
+ * 本地默认密钥仅供开发环境使用，生产必须通过配置中心（公共配置）覆盖。
+ */
+@Data
+@Component
+@ConfigurationProperties(prefix = "massage.admin.jwt")
+public class JwtProperties {
+
+    /** RSA 私钥（PKCS8 DER，Base64 单行）：仅 admin-service 持有，用于签发 token */
+    private String privateKeyBase64 = "MIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQDzWk/mSKPKh+jieduCjG1mQ+xXUUt1VQ5BnCtgcNhZmFLUtaKAFB9a/OkGu8C2/WsUsAhzjOTgv5O/U7Su/YUuxdlsFrCPH/R/5wFkZixKaYjoYzcIFmpp1GqR5dzjjVkO1cTnloHLh0SMxYvSCyu4XSIe64InxNsMhNjkzeyZkns2NHpHyc5A7/+tJekIUP3hXWSTeRqTV+7AljKyFNuADncrqoi2RmfahTSq0NLLSeC5urXrG/7hXpH0DWaPqZUq/1dCtpQIfiX2lnwrsOOZkIfyzwtyScrss29vn0xutwczy7x900Rjqtl81nvUTCSWL3uUM0RuLfNwDa9fiXjrAgMBAAECggEAFA+FV6P0UJ1MjuLhvAzMdeoygO40LLtyvejcUIps41HhviQs/abrAMqpgQMYO11/pshuIexi774LNXH2ipheksD/j9/89Qd61dJatIaRrx6tCQ8oubNzWT8H+/f5cg60YTsxDLBFCdygQ4SDZrDCDWQsDGV4qMObFRiccpwhHXWjJ8WtjRnxHjPmTaxumTseaevZyzaESXpQnkxvpGYfcQX7yM9YnzCXJwhVeXQx7vApQksSmrHJL3/Cw+SnToQO7RzuTXGJqzRU2zMySHP3pBSTcwEquVf4MWwzT4gxJ+aeuZAu5wBw3phHx1bUcgOGxJVN/C0+9+ylSYXldHx/XQKBgQD9Lvk2rJ08393M+IBWhCgDJcoofO/u7aHD+sctVqnyFiALODvmMR4mlOR7THux3wA25qSeKwHSWdK0Q39DMlpa8dQiSXzfbIxoau7J5viYq7yK6stoma0z9EBSlOWo7gS/UG5LBwAPENIvbEwOrZ8nFyZsEmGCrBKGbO569W3SfwKBgQD2D1eh9gk7S++zfvKn1P1IfYj3L8D9lsGzbVBQowEnq98sNBtt34jz1pq0r/g8F54GHCOULAchc5NvZIdyg45S7T2GgZWs5cVWXLeeYhZG/mcYXnCWkqNLBEcCbQ0ljDjBO9B5G6+/EkzcBuSEMBVFtNyiKoAtB+aImzJlmy2LlQKBgE8pP7yLjgI5kLUEwcPLQGNzjljIb5CJ9jk7kMkpPqu1pUE8zOW1V9MCXMn8aPR9YCjKRpA5rDEj6pB4RjMxbDThRc2Oop+M5f3D6XNxZyr9D090CDNlUVVcOjxX19LQ0OUsdb+5qZgMT1uKheFVAd0MDPRfbuOXf5dOOeZyFGtrAoGAX/NTpOCgcPMHoeMbFL9FlYL+agXBKCIlnqY973Pg+2tWN5KKL6o/aXaCFXuZPTWodZF7fkg875p2H7X/63PJiCTjHRRjHWzsKuU05RoyvbRu113cYZsE+jfMyPFlcwLfDtsYTGGzgrrMJfC6I6HsaaZBcytHmEfAafy7Bkwg0pECgYACIJOdNSb1M4cdncnbdZU6QBN9HMYFSEQt4YVsAN3UNOGtgouCFOaFyQmGnXP3iJQNHtFQ/EQAUKDNBkcJbqWQnsINaQl1RdXgEppe87HXyNoqtYdsHJZuy0Hxl8cXbffYAVMNOTOSAST85QP6bH/8dI1eWg+W2VBf0IhPVSMz6g==";
+
+    /** RSA 公钥（X509 DER，Base64 单行）：本服务自验 + 下发网关统一验签 */
+    private String publicKeyBase64 = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA81pP5kijyofo4nnbgoxtZkPsV1FLdVUOQZwrYHDYWZhS1LWigBQfWvzpBrvAtv1rFLAIc4zk4L+Tv1O0rv2FLsXZbBawjx/0f+cBZGYsSmmI6GM3CBZqadRqkeXc441ZDtXE55aBy4dEjMWL0gsruF0iHuuCJ8TbDITY5M3smZJ7NjR6R8nOQO//rSXpCFD94V1kk3kak1fuwJYyshTbgA53K6qItkZn2oU0qtDSy0ngubq16xv+4V6R9A1mj6mVKv9XQraUCH4l9pZ8K7DjmZCH8s8LcknK7LNvb59MbrcHM8u8fdNEY6rZfNZ71Ewkli97lDNEbi3zcA2vX4l46wIDAQAB";
+
+    /** token 有效期（小时），默认 12 */
+    private Integer expireHours = 12;
+}

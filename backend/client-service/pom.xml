@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.massage</groupId>
+        <artifactId>massage</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>client-service</artifactId>
+    <packaging>jar</packaging>
+    <name>client-service</name>
+    <description>客户端聚合服务（BFF）：C 端用户/技师端/代理商端会话与权限、多服务数据聚合</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.massage</groupId>
+            <artifactId>massage-common</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.massage</groupId>
+            <artifactId>massage-web</artifactId>
+        </dependency>
+        <!-- 聚合调用功能服务：经 Feign 拉取各域数据 -->
+        <dependency>
+            <groupId>com.massage</groupId>
+            <artifactId>user-service-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.massage</groupId>
+            <artifactId>technician-service-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.massage</groupId>
+            <artifactId>trade-service-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.massage</groupId>
+            <artifactId>ops-service-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <excludes>
+                        <exclude>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                        </exclude>
+                    </excludes>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

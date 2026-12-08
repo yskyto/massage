@@ -1,0 +1,89 @@
+# ============================================================
+# massage 公共配置（common.yml）
+# 用途：所有微服务统一引用的公共配置（数据源 / Redis / MyBatis-Plus / 序列化）
+# 使用方式：复制本文件到 Nacos 配置中心（dataId=common.yml，group=DEFAULT_GROUP），
+#           各服务通过 spring.config.import: optional:nacos:common.yml 引用。
+# 注意：datasource.url 中的 {db} 库名由各服务自身 application.yml 的 db.name 覆盖，
+#       无数据库的服务可不配置 db.name。
+# ============================================================
+
+spring:
+  # ---------- 数据源（数据库名由各服务 db.name 指定） ----------
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://127.0.0.1:3306/${db.name:massage_user}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root}
+    hikari:
+      minimum-idle: 5
+      maximum-pool-size: 20
+      connection-timeout: 10000
+
+  # ---------- Redis ----------
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6379
+      password:
+      database: 0
+      lettuce:
+        pool:
+          max-active: 16
+          max-idle: 8
+          min-idle: 2
+
+  # ---------- Jackson 序列化（统一接口返回） ----------
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+    default-property-inclusion: non_null
+
+# ---------- MyBatis-Plus ----------
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+      logic-delete-field: isDeleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+# ---------- 管理端 JWT（非对称 RS256，单一来源） ----------
+# admin-service 持私钥签发（massage.admin.jwt.private-key-base64），
+# 网关持公钥验签（massage.admin.jwt.public-key-base64），两端都从本公共配置读取，天然一致。
+# 当前为开发密钥对（backend/config/jwt-dev/），生产必须替换为独立生成的生产密钥对。
+massage:
+  admin:
+    jwt:
+      private-key-base64: MIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQDzWk/mSKPKh+jieduCjG1mQ+xXUUt1VQ5BnCtgcNhZmFLUtaKAFB9a/OkGu8C2/WsUsAhzjOTgv5O/U7Su/YUuxdlsFrCPH/R/5wFkZixKaYjoYzcIFmpp1GqR5dzjjVkO1cTnloHLh0SMxYvSCyu4XSIe64InxNsMhNjkzeyZkns2NHpHyc5A7/+tJekIUP3hXWSTeRqTV+7AljKyFNuADncrqoi2RmfahTSq0NLLSeC5urXrG/7hXpH0DWaPqZUq/1dCtpQIfiX2lnwrsOOZkIfyzwtyScrss29vn0xutwczy7x900Rjqtl81nvUTCSWL3uUM0RuLfNwDa9fiXjrAgMBAAECggEAFA+FV6P0UJ1MjuLhvAzMdeoygO40LLtyvejcUIps41HhviQs/abrAMqpgQMYO11/pshuIexi774LNXH2ipheksD/j9/89Qd61dJatIaRrx6tCQ8oubNzWT8H+/f5cg60YTsxDLBFCdygQ4SDZrDCDWQsDGV4qMObFRiccpwhHXWjJ8WtjRnxHjPmTaxumTseaevZyzaESXpQnkxvpGYfcQX7yM9YnzCXJwhVeXQx7vApQksSmrHJL3/Cw+SnToQO7RzuTXGJqzRU2zMySHP3pBSTcwEquVf4MWwzT4gxJ+aeuZAu5wBw3phHx1bUcgOGxJVN/C0+9+ylSYXldHx/XQKBgQD9Lvk2rJ08393M+IBWhCgDJcoofO/u7aHD+sctVqnyFiALODvmMR4mlOR7THux3wA25qSeKwHSWdK0Q39DMlpa8dQiSXzfbIxoau7J5viYq7yK6stoma0z9EBSlOWo7gS/UG5LBwAPENIvbEwOrZ8nFyZsEmGCrBKGbO569W3SfwKBgQD2D1eh9gk7S++zfvKn1P1IfYj3L8D9lsGzbVBQowEnq98sNBtt34jz1pq0r/g8F54GHCOULAchc5NvZIdyg45S7T2GgZWs5cVWXLeeYhZG/mcYXnCWkqNLBEcCbQ0ljDjBO9B5G6+/EkzcBuSEMBVFtNyiKoAtB+aImzJlmy2LlQKBgE8pP7yLjgI5kLUEwcPLQGNzjljIb5CJ9jk7kMkpPqu1pUE8zOW1V9MCXMn8aPR9YCjKRpA5rDEj6pB4RjMxbDThRc2Oop+M5f3D6XNxZyr9D090CDNlUVVcOjxX19LQ0OUsdb+5qZgMT1uKheFVAd0MDPRfbuOXf5dOOeZyFGtrAoGAX/NTpOCgcPMHoeMbFL9FlYL+agXBKCIlnqY973Pg+2tWN5KKL6o/aXaCFXuZPTWodZF7fkg875p2H7X/63PJiCTjHRRjHWzsKuU05RoyvbRu113cYZsE+jfMyPFlcwLfDtsYTGGzgrrMJfC6I6HsaaZBcytHmEfAafy7Bkwg0pECgYACIJOdNSb1M4cdncnbdZU6QBN9HMYFSEQt4YVsAN3UNOGtgouCFOaFyQmGnXP3iJQNHtFQ/EQAUKDNBkcJbqWQnsINaQl1RdXgEppe87HXyNoqtYdsHJZuy0Hxl8cXbffYAVMNOTOSAST85QP6bH/8dI1eWg+W2VBf0IhPVSMz6g==
+      public-key-base64: MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA81pP5kijyofo4nnbgoxtZkPsV1FLdVUOQZwrYHDYWZhS1LWigBQfWvzpBrvAtv1rFLAIc4zk4L+Tv1O0rv2FLsXZbBawjx/0f+cBZGYsSmmI6GM3CBZqadRqkeXc441ZDtXE55aBy4dEjMWL0gsruF0iHuuCJ8TbDITY5M3smZJ7NjR6R8nOQO//rSXpCFD94V1kk3kak1fuwJYyshTbgA53K6qItkZn2oU0qtDSy0ngubq16xv+4V6R9A1mj6mVKv9XQraUCH4l9pZ8K7DjmZCH8s8LcknK7LNvb59MbrcHM8u8fdNEY6rZfNZ71Ewkli97lDNEbi3zcA2vX4l46wIDAQAB
+# ---------- 本地文件上传（无 OSS 临时方案，文件存项目目录硬盘，生产环境换 OSS） ----------
+# upload-dir：文件物理存储目录（admin-service 上传写入、ops-service 静态映射对外提供访问）
+# upload-url-prefix：对外访问前缀（走网关统一入口；换环境只需改此处，无需改库）
+  upload-dir: D:/doubao/massage/backend/data/uploads
+  upload-url-prefix: http://localhost:8000
+
+# ---------- C 端 JWT（非对称 RS256，与管理端独立密钥对，职责单一） ----------
+# user-service 持私钥签发（massage.user.jwt.private-key-base64），
+# 网关持公钥验签（massage.user.jwt.public-key-base64），按路径前缀选择身份域公钥。
+# 开发密钥对（backend/config/jwt-dev/user-*），生产必须替换为独立生成的生产密钥对。
+  user:
+    jwt:
+      private-key-base64: MIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQDwHnTpSdLUPPECajgLnzfgkLwqTZ4ITWcJpPv901CGjhpaybDGcAWD0d+cPubMQ+rboI6EcKcFuN3XkA8UpjK2v03KG/4caqJSwy/AXAyz20A8JndDFv0oej/K1wE1UHMEbr2ZRi+6N6m+73aefD6M2YD3ZClkSodRsW+12zWnAKnIKDhi0s4OFOe9tlAn6EA+3lcmdAcrSAFs5HdtEAHsyKZR2zB6ExYa0+3AeEhIcBvad4LR+IN14m4EE1o7XWuNcJRrXT2AQG9W3dySmVL8pvySUgMKynJQIuRckkaWJraYr9NxGt1W6WYZ/1LdfurPfIC1rStrggqkITzrRdwxAgMBAAECggEAI0/3VY+bx8amkvpX/62MpCPk6Du97+6iJpLy1CNNhlxDl/JtYuF6jiZBQlMl0ghy85WrH+MJTRgg1+DBtwGyF5oOsJhpSHiOIqm9zgY7f//QdIgbpewtktRXqVbxQIvyPkai73WY80PYXNIOmcQf1srt4nQCelNTjzoO+amhPEvdvEz874cT+RU63p6dQNNYpkV8DxLBrvRN1B0SgrItYsEIqYIAw4Za8uYuKpyliVpsI9ylRMFxWi1oKiKjeIezHWcY4OeSyJU4s2a78Pdve6zfWhMobDh2k0bA/LFcQIxW4243OqRYyn9clUCwmjMHjRoHgbKVvtopB3f8S6OEoQKBgQDzTGUVeShYcbQlFTlC8Lwm/dbYWb5tGwbG7x661bjY3hAGjYhuhbOI1y++dxw5c2glr+Ppp0F+EG1h5hgNDXTocgqu1Ey54yJQHVMGQ7pk5+r9BSpdKZcrlxSi0cjnaJHAs5HLHsgfTj96SPHS5mAjX8kaDoo6KRO2Fn5NRjDA9QKBgQD8p5HOKvQnhAQCQB2KLQKEadMAPub8dH+S+7QHtpyXDPT8xV45mamXv9AkbayWqvVvYrTt95d2jvqyI4nJuMtAMiEKuRq41sGMKeLTjbtg9Od6jyj2e98AgEjzM0ihKMj7o22KSnjmVPHEmHFgA8X2w/cQSDQCfH86AGiPZVb4zQKBgBjCBGNMAfQGFgvT/hC2yJ67I/q+HyehIW5q9NiUWQwQhNb13hVJG7zoEN6z5jZebRGwtWOYdoyqhUb6ECZ74RKqUDX8OpaL63j1kvZHPBd6lioLNYVnbw+rfxkWefg6ZuKSI1rlFf5BiyoZdCo+8TeITsGNCznh5jSYU1/vrZRlAoGAeRMcTj5LTnx3J1TuUv8Ky8WiteVu7+AsGpXASkn6dHBjHpa+dr/qg6wJ5Msh//nhMAWPStJxpQETpjZdm2uRCyx6pRbbdWSEz9RqvJKZDveNzi+4o5Xs4eKYEuOqlIBlACHrJnBVy5s9WMbs3eQxA/YY+ZaARgi/N15mvQEFUqkCgYAQRbiuZ+gXIJ0mGER+LLnBN0iBVFgIMF0ppSVTv8G5mVOpm9Di2cat1eSrTNrvqLSfvsZtL58i02YwiCgwcSmb+H6rU/Ov2rcJPoM3w8nuQyqVn6BonW94Ej/vYTMG5G8FItA7Tpfh7hfcnhnhCtsq8silFHo3F6zFSAdwURd2bA==
+      public-key-base64: MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA8B506UnS1DzxAmo4C5834JC8Kk2eCE1nCaT7/dNQho4aWsmwxnAFg9HfnD7mzEPq26COhHCnBbjd15APFKYytr9Nyhv+HGqiUsMvwFwMs9tAPCZ3Qxb9KHo/ytcBNVBzBG69mUYvujepvu92nnw+jNmA92QpZEqHUbFvtds1pwCpyCg4YtLODhTnvbZQJ+hAPt5XJnQHK0gBbOR3bRAB7MimUdswehMWGtPtwHhISHAb2neC0fiDdeJuBBNaO11rjXCUa109gEBvVt3ckplS/Kb8klIDCspyUCLkXJJGlia2mK/TcRrdVulmGf9S3X7qz3yAta0ra4IKpCE860XcMQIDAQAB
+
+# ---------- 技师端 JWT（非对称 RS256，独立密钥对，职责单一） ----------
+# technician-service 持私钥签发（massage.technician.jwt.private-key-base64），
+# 网关持公钥验签（massage.technician.jwt.public-key-base64），按路径前缀选择身份域公钥。
+# 技师独立登录：手机号+验证码 → 签发技师 token（sub=technicianId），不再复用 C 端用户账号。
+# 开发密钥对（backend/config/jwt-dev/technician-*），生产必须替换为独立生成的生产密钥对。
+  technician:
+    jwt:
+      private-key-base64: MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQCupF33WMIjZ/qr2Y2HT8C0BEdSYUfBaNoQo/JHabVH8wVSukZUu3wavVe+vjHIX42fXVcT7ZqjecMaTRkzPUdOIQDudsGeUnaYeJ4sDgcjBiexSuOglfN0V5b0KDR23NLJVJyIJVFoWPzUbQDQgL8LQ3wFD8moHZYm6TwA+uNn6b+AJRE+ApvvKwotrUAMT0dJAxMEqiHvpjANnB4bAYvsgChecCbQmlFeTARNsAzgqGXhNRFvdcRudrUJ7vWyJ+qwgmWINGyk64Dw+p4w10wYbpMnz6XJoiZFhDfkxYUVVq3XU+Vl9Wv2t2J3JG8TGKqYy+EBemEeylhEGCuwt8XDAgMBAAECggEAJjBlJ+Bt24YyR3/0NeGXtwW0fuws37tI7Bids0YHUStwP43iMUcqNUKwPFKk2jci5fVoREBR72uB4W94kj7VJ92JsZugbTmFG4RMuj97CgqfhWJl8ki4CvnYVZ2xE0jogwQQkqjua04CQ4VuhymQHSttpEG2jB+kJPAdoe066w7R0lu9egGhnc2Dkrjcq1DJHLctr+Ra0+ppFZ9VPBxwCCDRV3nCozsGB9YUky7zdEJeJEXKXGZczwjh+MG13oZxKxsyrUWdAFVNQOo1wa6IXbaU1dmf1fNNH+MRrUIl4pq5NhJKj9fqAJG+I/7iU6e7uvqQep5RKkf8m4FlfmVCSQKBgQC274BX158mvwmTncLB8tu/unQ4cU66KNLOtM74nICxMjR+hNg8fWQHPLhyzLDnw3ND+FGepNMkxGQry6AA6LlRGljIv5p0Iw1fU0lxPDGHgG3V+16aJgV/7QPdJZPz8UufpPDr0Q+NM2JeiPUey4sBaERvOPOazzDz8ZBWyBLTZQKBgQD0ZOLR/AcurGv27JVZR6NJ3Z26ECHIe/AtD2lBzLcMoLxa6A+ZEJHjZsJhhKY1sAMN5Cx6/MhdglmK+4pyqnONtyriddFAw/4UEll46aN2dHk8SBqOfvQt0XNpTLXcS+KwAcV66PjqT94oW8azLesY6YjmrY5xIK/v/MAnp9cmBwKBgQCM8g7Sn2ER+1Knl398618AY+ozqqlbqSRy+sAUsJA+9k2XxUbNpFazdMcwPCF5EA/5KJPKRXgg9eewDp1i1ewiXshVM7sPDAq7jXIiepw2qG731UrYPb8zByxY8SEDbMA1amHtbxAqXJLH/4HMjkq1dN51S0310vkGmvH4ywImOQKBgF3kLGfz5WZ/A3N37ODB7u+/3orPC8uUIe+NzihjV6fYUMS0BtoNTZ8JqYABkEFr/6BkmtodJ3UVUQVeIhBvf7lgN2+NR/kT0xcu/YTAbfZiRPlt0hYQnArGPwqjV/LsjIiGBbJ0sryCNp1WtP29lGabweatot2/axhOCBy0FKodAoGATJ3jiqtQKX4v8nKEyYOFsaGrRK8W2w1yRLr2XE1zn45ByHH2jODu7itJDlryrtElHKVs9WTCeXkVyNapi0D5wSJCBX70Wl/SjrtTyqieAaa73jBNR81gPGg4K7xBCKAsAd03HKpzCxlOQMRKLwUkTHvWuj2FrCEgqXf3mltSr0c=
+      public-key-base64: MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArqRd91jCI2f6q9mNh0/AtARHUmFHwWjaEKPyR2m1R/MFUrpGVLt8Gr1Xvr4xyF+Nn11XE+2ao3nDGk0ZMz1HTiEA7nbBnlJ2mHieLA4HIwYnsUrjoJXzdFeW9Cg0dtzSyVSciCVRaFj81G0A0IC/C0N8BQ/JqB2WJuk8APrjZ+m/gCURPgKb7ysKLa1ADE9HSQMTBKoh76YwDZweGwGL7IAoXnAm0JpRXkwETbAM4Khl4TURb3XEbna1Ce71sifqsIJliDRspOuA8PqeMNdMGG6TJ8+lyaImRYQ35MWFFVat11PlZfVr9rdidyRvExiqmMvhAXphHspYRBgrsLfFwwIDAQAB
+
+
+

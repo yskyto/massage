@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C 端首页设计稿 v2（上门优服）</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230fa36b'/%3E%3Cpath d='M32 12c2 4 4 7 4 10a8 8 0 1 1-16 0c0-3 2-6 4-10' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+/* ===== Token ===== */
+:root{
+  --brand:#0fa36b;
+  --brand-deep:#0b7a4b;
+  --brand-weak:#e8f7f0;
+  --orange:#ff7a45;
+  --orange-deep:#f2531d;
+  --ink:#16231d;
+  --ink-2:#5c6f66;
+  --ink-3:#94a49c;
+  --card:#fff;
+  --pink:#f26a8d;
+  --line:#edf1ee;
+  --bg:#f4f7f5;
+  --gold:#f5a623;
+  --radius:14px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  background:#dfe5e1;
+  color:var(--ink);
+  min-height:100vh;
+  display:flex;justify-content:center;
+}
+.phone{
+  width:390px;
+  background:var(--bg);
+  min-height:100vh;
+  position:relative;
+  box-shadow:0 0 40px rgba(15,35,26,.18);
+  padding-bottom:64px;
+}
+/* ===== 品牌头区 ===== */
+.brand-head{
+  background:linear-gradient(165deg,#0b7a4b 0%,#0fa36b 58%,#1fc383 100%);
+  color:#fff;
+  padding:12px 16px 16px;
+  position:relative;
+  overflow:hidden;
+}
+.brand-head::after{
+  content:"";position:absolute;right:-70px;top:-80px;width:220px;height:220px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.14),transparent 62%);
+}
+.brand-top{
+  display:flex;align-items:center;justify-content:space-between;position:relative;z-index:2;
+}
+.brand-logo{display:flex;align-items:center;gap:7px}
+.brand-logo .mark{
+  width:26px;height:26px;border-radius:8px;background:#fff;
+  display:flex;align-items:center;justify-content:center;
+}
+.brand-logo .mark svg{width:16px;height:16px;color:var(--brand-deep)}
+.brand-logo b{font-size:17px;letter-spacing:.5px}
+.brand-logo span{font-size:10px;opacity:.85;margin-left:2px}
+.city-pill{
+  display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.16);
+  border:1px solid rgba(255,255,255,.25);padding:4px 10px;border-radius:999px;
+  font-size:12px;font-weight:600;cursor:pointer;
+}
+.city-pill svg{width:11px;height:11px;opacity:.9}
+.bell{
+  width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.16);
+  display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;
+}
+.bell svg{width:16px;height:16px}
+.bell i{position:absolute;top:6px;right:7px;width:6px;height:6px;border-radius:50%;background:#ffd166;border:1.5px solid var(--brand-deep)}
+.search-box{
+  margin-top:14px;background:#fff;border-radius:999px;height:40px;
+  display:flex;align-items:center;gap:9px;padding:0 15px;color:var(--ink-3);
+  box-shadow:0 6px 16px rgba(11,74,45,.16);position:relative;z-index:2;
+}
+.search-box svg{width:16px;height:16px;flex-shrink:0}
+.search-box span{font-size:13px}
+.hot-words{
+  display:flex;gap:8px;margin-top:12px;position:relative;z-index:2;
+}
+.hot-words span{
+  font-size:11px;padding:3px 10px;border-radius:999px;
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);cursor:pointer;
+}
+/* ===== 限时特惠 ===== */
+.sec{padding:14px 12px 2px}
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sec-head h2{font-size:15.5px;font-weight:700;display:flex;align-items:center;gap:6px}
+.sec-head h2::before{content:"";width:4px;height:15px;border-radius:2px;background:linear-gradient(180deg,var(--orange),var(--orange-deep))}
+.sec-head .more{font-size:11.5px;color:var(--ink-3);display:flex;align-items:center;gap:2px;cursor:pointer}
+.sec-head .more svg{width:12px;height:12px}
+.countdown{
+  display:flex;align-items:center;gap:4px;font-size:11px;color:var(--ink-2);
+}
+.countdown .lbl{color:var(--ink-3);font-size:10.5px;margin-right:2px}
+.countdown b{
+  background:var(--ink);color:#fff;border-radius:4px;padding:1px 5px;font-size:11px;
+  font-variant-numeric:tabular-nums;min-width:24px;text-align:center;
+}
+.countdown b.colon{background:transparent;color:var(--ink);padding:0}
+.deals{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:2px 0 10px}
+.deals::-webkit-scrollbar{display:none}
+.deal{
+  min-width:150px;background:var(--card);border-radius:var(--radius);overflow:hidden;
+  border:1px solid var(--line);cursor:pointer;flex-shrink:0;position:relative;
+}
+.deal .ph{height:96px;position:relative}
+.deal .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.deal .tag{
+  position:absolute;top:8px;left:8px;color:#fff;font-size:10px;font-weight:600;
+  padding:2px 8px;border-radius:999px;
+}
+.deal .tag.seckill{background:linear-gradient(90deg,var(--orange),var(--orange-deep))}
+.deal .tag.main{background:linear-gradient(90deg,#0fa36b,#12b877)}
+.deal .bd{padding:9px 11px 11px}
+.deal .nm{font-size:13px;font-weight:600;color:var(--ink)}
+.deal .dur{margin-top:2px;font-size:10.5px;color:var(--ink-3)}
+.deal .price{display:flex;align-items:baseline;gap:6px;margin-top:6px}
+.deal .price b{color:var(--orange-deep);font-size:16px;font-weight:700}
+.deal .price b small{font-size:10.5px;font-weight:600}
+.deal .price s{font-size:11px;color:var(--ink-3)}
+/* ===== 运营金刚卡 ===== */
+.ops-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 12px 0}
+.ops-card{
+  display:flex;align-items:center;gap:7px;padding:11px 12px;border-radius:var(--radius);
+  border:1px solid var(--line);cursor:pointer;min-width:0;
+}
+.ops-card:nth-child(1){background:linear-gradient(135deg,#ecf8f1,#dcf3e6)}
+.ops-card:nth-child(2){background:linear-gradient(135deg,#fff4e7,#ffe9d4)}
+.ops-ico{
+  width:30px;height:30px;border-radius:8px;flex-shrink:0;background:#fff;
+  display:flex;align-items:center;justify-content:center;
+}
+.ops-card:nth-child(1) .ops-ico{color:var(--brand-deep)}
+.ops-card:nth-child(2) .ops-ico{color:var(--orange-deep)}
+.ops-ico svg{width:17px;height:17px}
+.ops-bd{min-width:0;flex:1}
+.ops-nm{font-size:12px;font-weight:700;white-space:nowrap}
+.ops-s{font-size:10px;color:var(--ink-2);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ops-s b{font-size:11px}
+.ops-card:nth-child(1) .ops-s b{color:var(--brand-deep)}
+.ops-card:nth-child(2) .ops-s b{color:var(--orange-deep)}
+.ops-btn{
+  flex-shrink:0;font-size:10.5px;font-weight:600;color:#fff;border-radius:999px;padding:4px 10px;
+}
+.ops-card:nth-child(1) .ops-btn{background:linear-gradient(90deg,var(--brand),var(--brand-deep))}
+.ops-card:nth-child(2) .ops-btn{background:linear-gradient(90deg,var(--orange),var(--orange-deep))}
+/* ===== 推荐技师（单列大卡） ===== */
+.tech-list{display:flex;flex-direction:column;gap:10px;padding:0 12px 4px}
+.tech-card{
+  display:flex;gap:12px;padding:10px;background:var(--card);
+  border-radius:var(--radius);border:1px solid var(--line);cursor:pointer;
+}
+.tech-photo{
+  position:relative;width:104px;height:120px;border-radius:10px;overflow:hidden;
+  background:var(--brand-weak);flex-shrink:0;
+}
+.tech-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.tech-photo .st{
+  position:absolute;left:5px;bottom:5px;font-size:9px;font-weight:600;padding:2px 6px;border-radius:999px;
+}
+.tech-photo .st.free{background:rgba(232,247,240,.94);color:var(--brand-deep)}
+.tech-photo .st.off{background:rgba(255,255,255,.9);color:var(--ink-3)}
+.tech-photo .real{
+  position:absolute;right:5px;top:5px;display:flex;align-items:center;gap:2px;
+  font-size:8.5px;font-weight:600;color:#fff;background:linear-gradient(90deg,var(--brand),var(--brand-deep));
+  padding:2px 5px;border-radius:4px;
+}
+.tech-photo .real svg{width:8px;height:8px}
+.tech-bd{flex:1;min-width:0;display:flex;flex-direction:column}
+.tech-r1{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.tech-nm{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:5px}
+.tech-nm .who{
+  font-size:9px;font-weight:600;padding:1px 5px;border-radius:4px;flex-shrink:0;
+}
+.tech-nm .who.store{background:var(--brand-weak);color:var(--brand-deep);border:1px solid #d3efe2}
+.tech-nm .who.indie{background:#f0f2f1;color:var(--ink-3);border:1px solid #e3e7e4}
+.tech-sc{display:flex;align-items:center;gap:3px;font-size:12px;font-weight:700;color:var(--ink);flex-shrink:0}
+.tech-sc svg{width:11px;height:11px;color:var(--gold)}
+.tech-sub{font-size:11px;color:var(--ink-2);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tech-sub .avail{font-weight:600;color:var(--brand-deep)}
+.tech-tags{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap}
+.tech-tags em{font-size:10px;font-style:normal;color:var(--brand-deep);background:var(--brand-weak);padding:2px 8px;border-radius:4px}
+.tech-meta{display:flex;align-items:center;gap:10px;margin-top:5px;color:var(--ink-3);font-size:10px}
+.tech-meta span{display:flex;align-items:center;gap:3px;white-space:nowrap}
+.tech-meta svg{width:11px;height:11px}
+.tech-meta .lk{color:var(--pink)}
+.tech-meta .cm{color:var(--brand)}
+.tech-meta .od{color:var(--orange)}
+.tech-foot{display:flex;align-items:center;justify-content:flex-end;margin-top:auto;padding-top:6px}
+.tech-price{display:flex;align-items:baseline;gap:5px}
+.tech-price b{font-size:17px;color:var(--orange-deep);font-weight:800}
+.tech-price b small{font-size:11px;font-weight:600}
+.tech-price s{font-size:11px;color:var(--ink-3)}
+.tech-book{
+  font-size:10.5px;font-weight:600;color:#fff;background:linear-gradient(90deg,var(--brand),var(--brand-deep));
+  padding:5px 12px;border-radius:999px;flex-shrink:0;
+}
+.tech-more{
+  display:flex;align-items:center;justify-content:center;gap:3px;
+  font-size:12px;font-weight:600;color:var(--brand-deep);
+  padding:11px 0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  cursor:pointer;
+}
+.tech-more svg{width:13px;height:13px}
+/* ===== 极速达 ===== */
+.express{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:0 12px 4px}
+.express::-webkit-scrollbar{display:none}
+.ex-card{
+  min-width:104px;background:var(--card);border-radius:var(--radius);border:1px solid var(--line);
+  padding:12px 8px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;flex-shrink:0;
+}
+.ex-ava{position:relative;width:56px;height:56px;border-radius:50%;overflow:hidden;border:2px solid var(--brand-weak)}
+.ex-ava img{width:100%;height:100%;object-fit:cover;display:block}
+.ex-ava .bolt{
+  position:absolute;right:-3px;bottom:-2px;width:18px;height:18px;border-radius:50%;
+  background:var(--orange);display:flex;align-items:center;justify-content:center;color:#fff;
+}
+.ex-ava .bolt svg{width:10px;height:10px}
+.ex-card b{font-size:12px;font-weight:600;color:var(--ink)}
+.ex-card span{font-size:9.5px;color:var(--brand);font-weight:600}
+/* ===== 优选门店 ===== */
+.store-grid{display:grid;gap:10px;padding:0 12px 4px}
+.store-wide{
+  background:var(--card);border-radius:var(--radius);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:14px 14px 13px;cursor:pointer;
+}
+.store-main{min-width:0}
+.store-nm{font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.store-badge{font-size:9.5px;color:#fff;background:linear-gradient(90deg,var(--orange),var(--orange-deep));padding:2px 6px;border-radius:4px;flex-shrink:0}
+.store-line{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--ink-2);margin-top:5px}
+.store-line svg{width:12px;height:12px;color:var(--brand);flex-shrink:0}
+.store-line b{color:var(--gold);font-weight:700}
+.store-line.addr{color:var(--ink-3)}
+.store-aside{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex-shrink:0}
+.store-go{
+  font-size:11px;font-weight:600;color:var(--brand-deep);background:var(--brand-weak);
+  padding:6px 16px;border-radius:999px;
+}
+.store-type{font-size:9.5px;color:var(--ink-3);background:var(--bg);padding:2px 8px;border-radius:4px}
+/* ===== 加入上门优服（顶部紧凑条） ===== */
+.join-strip{
+  margin:10px 12px 0;padding:9px 12px;border-radius:var(--radius);
+  background:linear-gradient(90deg,#eaf7ef,#f4fbf7);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.join-info{min-width:0}
+.join-info b{font-size:13px;color:var(--ink);display:block}
+.join-info b em{font-style:normal;color:var(--brand-deep)}
+.join-info span{font-size:10px;color:var(--ink-3);display:block;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.join-acts{display:flex;gap:6px;flex-shrink:0}
+.jb{
+  font-size:11px;font-weight:600;color:#fff;border-radius:999px;padding:5px 13px;cursor:pointer;
+}
+.jb.store{background:linear-gradient(90deg,var(--brand),var(--brand-deep))}
+.jb.indie{background:linear-gradient(90deg,var(--orange),var(--orange-deep))}
+/* ===== TabBar ===== */
+.tabbar{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:390px;background:var(--card);
+  border-top:1px solid var(--line);display:flex;padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:10;
+}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--ink-3);cursor:pointer;padding:4px 0}
+.tab svg{width:21px;height:21px}
+.tab.on{color:var(--brand)}
+/* ===== 全局提示 ===== */
+.toast{
+  position:fixed;bottom:78px;left:50%;transform:translateX(-50%);
+  background:rgba(22,35,29,.92);color:#fff;font-size:12.5px;padding:8px 16px;border-radius:999px;
+  z-index:99;white-space:nowrap;transition:.25s;opacity:0;pointer-events:none;
+}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <!-- ===== 品牌头区：上门优服 + 城市 + 搜索 ===== -->
+  <header class="brand-head">
+    <div class="brand-top">
+      <div class="brand-logo">
+        <div class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c2 3.5 4 6 4 9a4 4 0 1 1-8 0c0-3 2-5.5 4-9z"/><path d="M9 21h6"/></svg></div>
+        <b>上门优服</b>
+        <span>上门服务</span>
+      </div>
+      <div class="city-pill" id="cityPill">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-5.4-7-11a7 7 0 0 1 14 0c0 5.6-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+        南阳市<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg>
+      </div>
+      <div class="bell" data-toast="消息中心（开发中）">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+        <i></i>
+      </div>
+    </div>
+    <div class="search-box" data-toast="搜索（开发中）">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <span>搜项目 / 搜技师 / 搜门店</span>
+    </div>
+    <div class="hot-words">
+      <span data-toast="中式推拿（待开发）">中式推拿</span>
+      <span data-toast="泰式SPA（待开发）">泰式SPA</span>
+      <span data-toast="足疗（待开发）">足疗</span>
+      <span data-toast="艾灸（待开发）">艾灸养生</span>
+    </div>
+  </header>
+
+  <!-- ===== 加入上门优服（顶部紧凑入驻条） ===== -->
+  <div class="join-strip">
+    <div class="join-info">
+      <b>加入上门优服</b>
+      <span>门店 / 个人技师均可入驻接单</span>
+    </div>
+    <div class="join-acts">
+      <span class="jb store" data-toast="门店入驻（开发中）">门店入驻</span>
+      <span class="jb indie" data-toast="个人入驻（开发中）">个人入驻</span>
+    </div>
+  </div>
+
+  <!-- ===== 限时特惠：倒计时 + 特惠横滑 ===== -->
+  <section class="sec">
+    <div class="sec-head">
+      <h2>限时特惠</h2>
+      <div class="countdown">
+        <span class="lbl">距结束</span>
+        <b id="cdH">00</b><b class="colon">:</b><b id="cdM">00</b><b class="colon">:</b><b id="cdS">00</b>
+      </div>
+    </div>
+    <div class="deals">
+      <div class="deal" data-toast="泰式古法拉伸 · 预约（开发中）">
+        <div class="ph">
+          <img src="assets/album-2.jpg" alt="泰式SPA">
+          <span class="tag seckill">限时秒杀</span>
+        </div>
+        <div class="bd">
+          <div class="nm">泰式古法拉伸</div>
+          <div class="dur">90 分钟 · 泰式SPA</div>
+          <div class="price"><b><small>¥</small>228</b><s>¥268</s></div>
+        </div>
+      </div>
+      <div class="deal" data-toast="精油全身SPA · 预约（开发中）">
+        <div class="ph">
+          <img src="assets/album-2.jpg" alt="精油SPA">
+          <span class="tag seckill">限时秒杀</span>
+        </div>
+        <div class="bd">
+          <div class="nm">精油全身SPA</div>
+          <div class="dur">80 分钟 · 精油SPA</div>
+          <div class="price"><b><small>¥</small>158</b><s>¥198</s></div>
+        </div>
+      </div>
+      <div class="deal" data-toast="督脉艾灸 · 预约（开发中）">
+        <div class="ph">
+          <img src="assets/album-4.jpg" alt="艾灸">
+          <span class="tag main">今日主推</span>
+        </div>
+        <div class="bd">
+          <div class="nm">督脉艾灸</div>
+          <div class="dur">60 分钟 · 艾灸养生</div>
+          <div class="price"><b><small>¥</small>158</b><s>¥188</s></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 运营金刚卡（替代传统轮播广告位） ===== -->
+  <div class="ops-grid">
+    <div class="ops-card" data-toast="新人专享券（开发中）">
+      <div class="ops-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 20 7v4a8 8 0 0 1-16 0V7z"/><path d="M4 7l8 4 8-4M8 12v3a4 4 0 0 0 8 0v-3"/></svg></div>
+      <div class="ops-bd">
+        <div class="ops-nm">新人专享</div>
+        <div class="ops-s">首单立减 <b>¥30</b></div>
+      </div>
+      <span class="ops-btn">领券</span>
+    </div>
+    <div class="ops-card" data-toast="邀请有礼（开发中）">
+      <div class="ops-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0z"/><path d="M12 8v8M8 12h8"/></svg></div>
+      <div class="ops-bd">
+        <div class="ops-nm">邀请有礼</div>
+        <div class="ops-s">好友下单得 <b>¥20</b></div>
+      </div>
+      <span class="ops-btn">去邀请</span>
+    </div>
+  </div>
+
+  <!-- ===== 为你推荐（技师单列大卡） ===== -->
+  <section class="sec">
+    <div class="sec-head">
+      <h2>为你推荐</h2>
+      <div class="more" data-toast="全部技师（开发中）">全部<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg></div>
+    </div>
+  </section>
+  <div class="tech-list">
+    <div class="tech-card" data-toast="静怡 · 详情（开发中）">
+      <div class="tech-photo"><img src="assets/avatar-1.jpg" alt="静怡"><span class="st free">空闲可约</span><span class="real"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12.5 9.5 18 20 6.5"/></svg>实名</span></div>
+      <div class="tech-bd">
+        <div class="tech-r1"><span class="tech-nm">静怡<span class="who store">门店</span></span><span class="tech-sc"><svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 6.9-6.2-3.6-6.2 3.6 1.4-6.9L2 9.3l7-.8z"/></svg>4.9</span></div>
+        <div class="tech-sub">卧龙旗舰店 · 信用分 98 · <b class="avail">最早可约 15:00</b></div>
+        <div class="tech-tags"><em>中式推拿</em><em>肩颈理疗</em></div>
+        <div class="tech-meta"><span class="lk"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7-5.4-7-11a5 5 0 0 1 10-3 5 5 0 0 1 10 3c0 5.6-7 11-7 11z"/></svg>1.2k</span><span class="cm"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 5h16v10H9l-5 4z"/></svg>326</span><span class="od"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></svg>90日328单</span></div>
+        <div class="tech-foot"><span class="tech-book">去预约</span></div>
+      </div>
+    </div>
+    <div class="tech-card" data-toast="玉瑶 · 详情（开发中）">
+      <div class="tech-photo"><img src="assets/avatar-3.jpg" alt="玉瑶"><span class="st free">空闲可约</span><span class="real"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12.5 9.5 18 20 6.5"/></svg>实名</span></div>
+      <div class="tech-bd">
+        <div class="tech-r1"><span class="tech-nm">玉瑶<span class="who indie">个人</span></span><span class="tech-sc"><svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 6.9-6.2-3.6-6.2 3.6 1.4-6.9L2 9.3l7-.8z"/></svg>4.8</span></div>
+        <div class="tech-sub">个人技师 · 信用分 96 · <b class="avail">最早可约 16:00</b></div>
+        <div class="tech-tags"><em>精油SPA</em><em>泰式SPA</em></div>
+        <div class="tech-meta"><span class="lk"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7-5.4-7-11a5 5 0 0 1 10-3 5 5 0 0 1 10 3c0 5.6-7 11-7 11z"/></svg>986</span><span class="cm"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 5h16v10H9l-5 4z"/></svg>208</span><span class="od"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></svg>90日198单</span></div>
+        <div class="tech-foot"><span class="tech-book">去预约</span></div>
+      </div>
+    </div>
+    <div class="tech-card" data-toast="晓彤 · 详情（开发中）">
+      <div class="tech-photo"><img src="assets/avatar-6.jpg" alt="晓彤"><span class="st off">暂不可约</span><span class="real"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12.5 9.5 18 20 6.5"/></svg>实名</span></div>
+      <div class="tech-bd">
+        <div class="tech-r1"><span class="tech-nm">晓彤<span class="who indie">个人</span></span><span class="tech-sc"><svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 6.9-6.2-3.6-6.2 3.6 1.4-6.9L2 9.3l7-.8z"/></svg>4.8</span></div>
+        <div class="tech-sub">个人技师 · 信用分 96 · <b class="avail">明日可约</b></div>
+        <div class="tech-tags"><em>精油SPA</em><em>艾灸</em></div>
+        <div class="tech-meta"><span class="lk"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7-5.4-7-11a5 5 0 0 1 10-3 5 5 0 0 1 10 3c0 5.6-7 11-7 11z"/></svg>1.1k</span><span class="cm"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 5h16v10H9l-5 4z"/></svg>187</span><span class="od"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></svg>90日156单</span></div>
+        <div class="tech-foot"><span class="tech-book" style="color:var(--ink-3);background:#eef1ef">稍后开约</span></div>
+      </div>
+    </div>
+    <div class="tech-more" data-toast="全部技师（开发中）">查看全部技师<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg></div>
+  </div>
+
+  <!-- ===== 极速达：现在就能约 ===== -->
+  <section class="sec">
+    <div class="sec-head">
+      <h2>极速达</h2>
+      <div class="more" data-toast="更多技师（开发中）">现在就能约<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg></div>
+    </div>
+  </section>
+  <div class="express">
+    <div class="ex-card" data-toast="静怡 · 预约（开发中）">
+      <div class="ex-ava"><img src="assets/avatar-1.jpg" alt="静怡"><span class="bolt"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></span></div>
+      <b>静怡</b><span>现在能约</span>
+    </div>
+    <div class="ex-card" data-toast="玉瑶 · 预约（开发中）">
+      <div class="ex-ava"><img src="assets/avatar-3.jpg" alt="玉瑶"><span class="bolt"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></span></div>
+      <b>玉瑶</b><span>现在能约</span>
+    </div>
+    <div class="ex-card" data-toast="志峰 · 预约（开发中）">
+      <div class="ex-ava"><img src="assets/avatar-5.jpg" alt="志峰"><span class="bolt"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></span></div>
+      <b>志峰</b><span>现在能约</span>
+    </div>
+    <div class="ex-card" data-toast="小琳 · 预约（开发中）">
+      <div class="ex-ava"><img src="assets/avatar-7.jpg" alt="小琳"><span class="bolt"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></span></div>
+      <b>小琳</b><span>现在能约</span>
+    </div>
+  </div>
+
+  <!-- ===== 优选门店（门店入驻；个人入驻技师见"为你推荐"） ===== -->
+  <section class="sec">
+    <div class="sec-head">
+      <h2>优选门店</h2>
+      <div class="more" data-toast="全部门店（开发中）">更多<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg></div>
+    </div>
+  </section>
+  <div class="store-grid">
+    <div class="store-wide" data-toast="南阳市卧龙旗舰店（开发中）">
+      <div class="store-main">
+        <div class="store-nm">南阳市卧龙旗舰店<span class="store-badge">优选</span></div>
+        <div class="store-line"><svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 6.9-6.2-3.6-6.2 3.6 1.4-6.9L2 9.3l7-.8z"/></svg>评分 <b>4.8</b> · 90日 <b>267</b> 单</div>
+        <div class="store-line"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 21c1-5 2-8 4-8s3 3 4 8"/><circle cx="12" cy="7" r="3"/></svg>1 名认证技师 · 可上门服务</div>
+        <div class="store-line addr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-5.4-7-11a7 7 0 0 1 14 0c0 5.6-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>南阳市 · 卧龙区</div>
+      </div>
+      <div class="store-aside">
+        <span class="store-go">去逛逛</span>
+        <span class="store-type">门店入驻</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TabBar ===== -->
+  <nav class="tabbar">
+    <div class="tab on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg>首页</div>
+    <div class="tab" data-toast="技师列表（开发中）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M8 21c1-5 2-8 4-8s3 3 4 8"/><circle cx="12" cy="7" r="3"/><path d="M5 21h14"/></svg>技师</div>
+    <div class="tab" data-toast="订单中心（开发中）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 2h12l2 20H4z"/><path d="M9 8h6M9 12h6"/></svg>订单</div>
+    <div class="tab" data-toast="我的（开发中）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-8 8-8s7 3 8 8"/></svg>我的</div>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+/* 全局 toast（占位反馈，避免僵尸按钮） */
+var toastEl = document.getElementById('toast')
+var toastTimer = null
+function showToast(msg) {
+  toastEl.textContent = msg
+  toastEl.classList.add('show')
+  clearTimeout(toastTimer)
+  toastTimer = setTimeout(function () { toastEl.classList.remove('show') }, 1600)
+}
+document.addEventListener('click', function (e) {
+  var t = e.target.closest('[data-toast]')
+  if (t) showToast(t.getAttribute('data-toast'))
+})
+
+/* 限时特惠倒计时（真实截止 2026-10-07 23:59:59） */
+var endAt = new Date('2026-10-07T23:59:59+08:00').getTime()
+var cdH = document.getElementById('cdH'), cdM = document.getElementById('cdM'), cdS = document.getElementById('cdS')
+function pad(n) { return n < 10 ? '0' + n : '' + n }
+function tick() {
+  var left = Math.max(0, endAt - Date.now())
+  var h = Math.floor(left / 3600000)
+  var m = Math.floor(left % 3600000 / 60000)
+  var s = Math.floor(left % 60000 / 1000)
+  cdH.textContent = pad(h); cdM.textContent = pad(m); cdS.textContent = pad(s)
+}
+tick(); setInterval(tick, 1000)
+
+/* 城市胶囊切换示意 */
+document.getElementById('cityPill').addEventListener('click', function () { showToast('城市选择（开发中）') })
+</script>
+</body>
+</html>

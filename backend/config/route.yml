@@ -1,0 +1,74 @@
+# ============================================================
+# massage 网关路由配置（route.yml）
+# 用途：api-gateway 的路由规则，独立于网关启动配置
+# 使用方式：复制本文件到 Nacos 配置中心（dataId=route.yml，group=DEFAULT_GROUP），
+#           网关通过 spring.config.import: optional:nacos:route.yml 引用。
+# 注意：Spring Cloud Gateway 5.x（Spring Cloud 2025.x / Boot 4.x）配置前缀已变更：
+#       旧版 spring.cloud.gateway.*  ->  新版 spring.cloud.gateway.server.webflux.*
+# 约定：前端统一访问 /api/{service}/**，StripPrefix=2 剥掉 /api 与服务名两级前缀，
+#       转发到 Nacos 注册的对应服务。
+# 安全边界（v2 收口版）：
+#   - 仅聚合服务（BFF）对网关暴露路由：admin-service（管理端）/ client-service（C 端）/ ai-service（客服智能体）
+#   - 功能服务（user/trade/ops/technician）不对网关暴露，只经聚合服务 Feign 内部调用
+#     （服务发现直连，不经过网关）；调试直连功能服务请访问其本地端口
+#   - 网关层另有统一 JWT 鉴权（JwtAuthGlobalFilter）：除白名单（管理端登录、/health）外一律 401
+# ============================================================
+
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            # ---------- 聚合服务（BFF，各端统一入口） ----------
+            - id: admin-service
+              uri: lb://admin-service
+              predicates:
+                - Path=/api/admin-service/**
+              filters:
+                - StripPrefix=2
+
+            - id: client-service
+              uri: lb://client-service
+              predicates:
+                - Path=/api/client-service/**
+              filters:
+                - StripPrefix=2
+
+            - id: ai-service
+              uri: lb://ai-service
+              predicates:
+                - Path=/api/ai-service/**
+              filters:
+                - StripPrefix=2
+                # V1 限流（Redis 令牌桶，按用户维度：JWT subject=userId，无有效 token 回落 IP）
+                # 注意：客服是 LLM 慢调用链路，此限流在网关入口防单用户刷爆，ai-service 内另有
+                # Semaphore 并发控制（massage.ai.chat.concurrency.max-permits）防慢调用打满线程池
+                - name: RequestRateLimiter
+                  args:
+                    redis-rate-limiter.replenishRate: ${massage.ai.chat.rate-limit.replenish-rate:10}
+                    redis-rate-limiter.burstCapacity: ${massage.ai.chat.rate-limit.burst-capacity:20}
+                    key-resolver: "#{@userKeyResolver}"
+
+            # ---------- 本地文件存储静态资源（无 OSS 临时方案） ----------
+            # 上传接口在 admin-service（/admin/files/upload），文件存 massage.upload-dir；
+            # 图片访问统一走 /uploads/** → ops-service 静态映射（公开，无需登录）。
+            - id: uploads
+              uri: lb://ops-service
+              predicates:
+                - Path=/uploads/**
+
+          # 全局跨域（前端直连网关时可用，开发期走 vite 代理不冲突）
+          globalcors:
+            cors-configurations:
+              '[/**]':
+                allowed-origin-patterns: "*"
+                allowed-methods: "*"
+                allowed-headers: "*"
+                allow-credentials: true
+                max-age: 3600
+
+          # 默认超时
+          httpclient:
+            connect-timeout: 3000
+            response-timeout: 30s

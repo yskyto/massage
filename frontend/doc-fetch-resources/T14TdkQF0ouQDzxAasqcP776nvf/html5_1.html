@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="use-iframe" content="true">
+<meta name="html-box-height-mode" content="auto">
+<meta name="description" content="V1.0订单主链路与状态流转：下单待接单、技师接单、出发、到达、服务中、完成、待评价、已完成，含取消与超时分支">
+<title>V1.0 订单主链路与状态流转</title>
+</head>
+<body>
+<div style="width:100%;max-width:100%;box-sizing:border-box;font-family:'Microsoft YaHei',-apple-system,sans-serif;background:#ffffff;padding:8px 4px;color:#1f2329;">
+
+  <div style="font-size:16px;font-weight:700;margin-bottom:4px;">V1.0 订单主链路</div>
+  <div style="font-size:14px;color:#646a73;margin-bottom:12px;">用户下单 → 担保支付 → 派单 → 技师履约 → 资金解冻分佣 → 评价</div>
+
+  <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:14px;">
+    <div style="background:#eef4ff;border:1px solid #1664ff;border-radius:6px;padding:8px 10px;font-size:14px;min-width:86px;text-align:center;"><b>待接单</b><div style="font-size:12px;color:#646a73;margin-top:2px;">用户下单并支付</div></div>
+    <div style="color:#1664ff;font-size:16px;font-weight:700;">→</div>
+    <div style="background:#eef4ff;border:1px solid #1664ff;border-radius:6px;padding:8px 10px;font-size:14px;min-width:86px;text-align:center;"><b>技师接单</b><div style="font-size:12px;color:#646a73;margin-top:2px;">派单成功</div></div>
+    <div style="color:#1664ff;font-size:16px;font-weight:700;">→</div>
+    <div style="background:#eef4ff;border:1px solid #1664ff;border-radius:6px;padding:8px 10px;font-size:14px;min-width:86px;text-align:center;"><b>技师出发</b><div style="font-size:12px;color:#646a73;margin-top:2px;">上报出发节点</div></div>
+    <div style="color:#1664ff;font-size:16px;font-weight:700;">→</div>
+    <div style="background:#eef4ff;border:1px solid #1664ff;border-radius:6px;padding:8px 10px;font-size:14px;min-width:86px;text-align:center;"><b>技师到达</b><div style="font-size:12px;color:#646a73;margin-top:2px;">到达客户地点</div></div>
+    <div style="color:#1664ff;font-size:16px;font-weight:700;">→</div>
+    <div style="background:#06a7a0;border:1px solid #06a7a0;border-radius:6px;padding:8px 10px;font-size:14px;min-width:86px;text-align:center;color:#ffffff;"><b>服务中</b><div style="font-size:12px;margin-top:2px;">开始服务</div></div>
+    <div style="color:#1664ff;font-size:16px;font-weight:700;">→</div>
+    <div style="background:#eef4ff;border:1px solid #1664ff;border-radius:6px;padding:8px 10px;font-size:14px;min-width:86px;text-align:center;"><b>服务完成</b><div style="font-size:12px;color:#646a73;margin-top:2px;">资金解冻分佣</div></div>
+    <div style="color:#1664ff;font-size:16px;font-weight:700;">→</div>
+    <div style="background:#eef4ff;border:1px solid #1664ff;border-radius:6px;padding:8px 10px;font-size:14px;min-width:86px;text-align:center;"><b>待评价</b><div style="font-size:12px;color:#646a73;margin-top:2px;">评价入口</div></div>
+    <div style="color:#1664ff;font-size:16px;font-weight:700;">→</div>
+    <div style="background:#f5f7fa;border:1px solid #8a94a6;border-radius:6px;padding:8px 10px;font-size:14px;min-width:86px;text-align:center;"><b>已完成</b><div style="font-size:12px;color:#646a73;margin-top:2px;">评价提交或超时</div></div>
+  </div>
+
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+    <div style="flex:1 1 240px;min-width:220px;background:#fff7ed;border:1px solid #f5a623;border-radius:6px;padding:10px 12px;">
+      <div style="font-size:15px;font-weight:700;color:#c2410c;margin-bottom:4px;">取消分支（按规则扣费）</div>
+      <div style="font-size:14px;line-height:1.7;">
+        <div>· 待接单 / 技师出发前：可取消，按时间窗口规则处理</div>
+        <div>· 预约前 N 小时免费取消；临近预约时间取消扣违约金</div>
+        <div>· 服务中 / 服务完成后：不可取消</div>
+        <div>· 取消后：资金解冻（全额或扣除违约金后退还）</div>
+      </div>
+    </div>
+    <div style="flex:1 1 240px;min-width:220px;background:#eef4ff;border:1px solid #1664ff;border-radius:6px;padding:10px 12px;">
+      <div style="font-size:15px;font-weight:700;color:#0b46d6;margin-bottom:4px;">派单超时分支（V1.0 简单规则）</div>
+      <div style="font-size:14px;line-height:1.7;">
+        <div>· 技师拒单：订单回派单池，按规则重推其他技师</div>
+        <div>· 推送 N 分钟无人接单：扩大匹配范围重推</div>
+        <div>· 再超时仍无人接单：订单自动取消，全额退款</div>
+        <div>· 用户自选单：直接推目标技师；目标技师拒单则转智能派单</div>
+      </div>
+    </div>
+    <div style="flex:1 1 240px;min-width:220px;background:#f5f7fa;border:1px solid #8a94a6;border-radius:6px;padding:10px 12px;">
+      <div style="font-size:15px;font-weight:700;color:#1f2329;margin-bottom:4px;">支付分支</div>
+      <div style="font-size:14px;line-height:1.7;">
+        <div>· 下单后生成待支付订单，超时未支付自动关闭</div>
+        <div>· 支付成功：资金冻结标记，订单进入待接单</div>
+        <div>· 支付失败 / 回调丢失：可重试支付，定时对账兜底</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="font-size:14px;color:#86909c;line-height:1.6;">注：N（免费取消窗口）、违约金比例、派单超时分钟数为产品初始参数，上线前由运营确认后配置；冻结资金为平台担保账户，具体结算通道依赖微信支付分账 / 担保资质（待确认）。</div>
+</div>
+</body>
+</html>

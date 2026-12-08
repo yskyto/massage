@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="use-iframe" content="true">
+<meta name="html-box-height-mode" content="auto">
+<meta name="description" content="V1.0 开发阶段依赖流程图 A→B→E→C→D→F→G">
+<title>V1.0 开发阶段依赖</title>
+</head>
+<body>
+<div style="width:100%;box-sizing:border-box;font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;color:#1F2329;">
+  <div style="font-size:15px;font-weight:600;margin-bottom:10px;">V1.0 开发阶段依赖（左→右推进）</div>
+  <div style="display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;">
+    <div style="flex:1 1 150px;min-width:150px;border:1px solid #DEE3E8;border-radius:6px;padding:10px;background:#F5F8FF;">
+      <div style="font-size:16px;font-weight:700;color:#3370FF;">A · 用户域</div>
+      <div style="font-size:13px;color:#646A73;margin:4px 0 6px;">user-service</div>
+      <div style="font-size:13px;">注册登录 · 实名 · 地址 · RBAC 基础</div>
+    </div>
+    <div style="align-self:center;color:#3370FF;font-weight:700;">→</div>
+    <div style="flex:1 1 150px;min-width:150px;border:1px solid #DEE3E8;border-radius:6px;padding:10px;background:#F5F8FF;">
+      <div style="font-size:16px;font-weight:700;color:#3370FF;">B · 技师域</div>
+      <div style="font-size:13px;color:#646A73;margin:4px 0 6px;">technician-service</div>
+      <div style="font-size:13px;">入驻审核 · 服务项目 · 信用分</div>
+    </div>
+    <div style="align-self:center;color:#3370FF;font-weight:700;">→</div>
+    <div style="flex:1 1 150px;min-width:150px;border:1px solid #DEE3E8;border-radius:6px;padding:10px;background:#F5F8FF;">
+      <div style="font-size:16px;font-weight:700;color:#3370FF;">E · 运营域</div>
+      <div style="font-size:13px;color:#646A73;margin:4px 0 6px;">ops-service</div>
+      <div style="font-size:13px;">优惠券最小能力（代理商/营销后置）</div>
+    </div>
+    <div style="align-self:center;color:#3370FF;font-weight:700;">→</div>
+    <div style="flex:1 1 150px;min-width:150px;border:1px solid #DEE3E8;border-radius:6px;padding:10px;background:#FFF7E8;">
+      <div style="font-size:16px;font-weight:700;color:#B25E09;">C · 交易域 ★核心</div>
+      <div style="font-size:13px;color:#646A73;margin:4px 0 6px;">trade-service</div>
+      <div style="font-size:13px;">下单 · 状态机 · 派单 · 履约 · 评价</div>
+    </div>
+    <div style="align-self:center;color:#3370FF;font-weight:700;">→</div>
+    <div style="flex:1 1 150px;min-width:150px;border:1px solid #DEE3E8;border-radius:6px;padding:10px;background:#F5F8FF;">
+      <div style="font-size:16px;font-weight:700;color:#3370FF;">D · 支付结算</div>
+      <div style="font-size:13px;color:#646A73;margin:4px 0 6px;">trade-service</div>
+      <div style="font-size:13px;">微信支付 · 担保冻结 · 分佣引擎</div>
+    </div>
+    <div style="align-self:center;color:#3370FF;font-weight:700;">→</div>
+    <div style="flex:1 1 150px;min-width:150px;border:1px solid #DEE3E8;border-radius:6px;padding:10px;background:#F5F8FF;">
+      <div style="font-size:16px;font-weight:700;color:#3370FF;">F · 聚合升级</div>
+      <div style="font-size:13px;color:#646A73;margin:4px 0 6px;">client / admin</div>
+      <div style="font-size:13px;">会话 · RBAC · 聚合接口 · BI</div>
+    </div>
+    <div style="align-self:center;color:#3370FF;font-weight:700;">→</div>
+    <div style="flex:1 1 150px;min-width:150px;border:1px solid #DEE3E8;border-radius:6px;padding:10px;background:#F5F8FF;">
+      <div style="font-size:16px;font-weight:700;color:#3370FF;">G · 基建增强</div>
+      <div style="font-size:13px;color:#646A73;margin:4px 0 6px;">全局</div>
+      <div style="font-size:13px;">RocketMQ · ES · Sentinel（V1.1+）</div>
+    </div>
+  </div>
+  <div style="margin-top:10px;font-size:13px;color:#646A73;">E 只做优惠券最小能力（创建/领取/查询），C 下单价格试算依赖它；F 依赖 A~E 的真实数据；G 按架构演进图后置。</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.massage</groupId>
+        <artifactId>massage</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>user-service-api</artifactId>
+    <packaging>jar</packaging>
+    <name>user-service-api</name>
+    <description>用户服务 SDK：Feign 客户端接口 + DTO（纯 openfeign 依赖，供其他服务调用 user-service）</description>
+
+    <dependencies>
+        <!-- 纯工具层：Result / ResultCode / BusinessException（DTO 返回类型引用） -->
+        <dependency>
+            <groupId>com.massage</groupId>
+            <artifactId>massage-common</artifactId>
+        </dependency>
+        <!-- 自动配置机制（@AutoConfiguration / AutoConfiguration.imports） -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-autoconfigure</artifactId>
+        </dependency>
+        <!-- Feign 客户端接口定义 -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-openfeign</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+    </dependencies>
+</project>

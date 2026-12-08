@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C端首页-设计稿</title>
+<style>
+/* ===== 设计稿基础：手机框 + 预览台 ===== */
+:root{
+  --brand:#0FA36B; --brand-deep:#0B7A4B; --brand-weak:#E8F7F0;
+  --ink:#1F2329; --ink-2:#646A73; --ink-3:#98A1AC;
+  --card:#FFFFFF; --line:#EEF0F2; --bg:#F5F6F7;
+  --gold:#F5A623; --danger:#D54941;
+  --radius:12px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#E9ECEF}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;
+  color:var(--ink);
+  display:flex;justify-content:center;min-height:100vh;padding:36px 16px;
+}
+.stage{
+  display:flex;flex-direction:column;align-items:center;gap:14px;position:relative;
+}
+.stage .phone-label{font-size:13px;color:#4B5563;background:#fff;padding:6px 14px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.phone{
+  width:390px;max-width:100%;
+  background:var(--bg);
+  border-radius:32px;
+  box-shadow:0 24px 60px rgba(15,23,42,.25), 0 0 0 1px rgba(15,23,42,.08);
+  overflow:hidden;
+  position:relative;
+}
+.phone-screen{position:relative;height:780px;overflow-y:auto;background:var(--bg);scrollbar-width:none}
+.phone-screen::-webkit-scrollbar{display:none}
+/* 状态栏（设计示意） */
+.status-bar{
+  position:sticky;top:0;z-index:40;
+  display:flex;justify-content:space-between;align-items:center;
+  padding:10px 22px 6px;background:var(--brand-weak);font-size:12px;color:var(--ink-2);
+}
+/* ===== 顶部：城市 + 搜索 + 消息 ===== */
+.topbar{
+  display:flex;align-items:center;gap:10px;
+  padding:6px 16px 12px;background:var(--brand-weak);
+  position:sticky;top:26px;z-index:30;
+}
+.city{display:flex;align-items:center;gap:2px;font-size:15px;font-weight:600;color:var(--ink);white-space:nowrap}
+.city svg{width:14px;height:14px;color:var(--ink-2)}
+.search{
+  flex:1;display:flex;align-items:center;gap:8px;
+  background:var(--card);border-radius:999px;padding:9px 14px;
+  font-size:13px;color:var(--ink-3);
+}
+.search svg{width:15px;height:15px;color:var(--ink-3)}
+.bell{width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:var(--card);border-radius:50%;color:var(--ink-2);position:relative}
+.bell svg{width:18px;height:18px}
+.bell .dot{position:absolute;top:7px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--danger);border:1.5px solid var(--card)}
+
+/* ===== Banner 轮播 ===== */
+.banner-wrap{padding:0 16px 4px}
+.banner{
+  position:relative;height:142px;border-radius:var(--radius);overflow:hidden;
+}
+.banner-slides{display:flex;height:100%;transition:transform .45s ease}
+.banner-slide{min-width:100%;height:100%;position:relative;background:var(--brand)}
+.banner-slide img{width:100%;height:100%;object-fit:cover;display:block}
+.banner-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,74,45,.55),rgba(11,74,45,0) 62%)}
+.banner-txt{position:absolute;left:18px;top:50%;transform:translateY(-50%);color:#fff;z-index:2}
+.banner-txt .t1{font-size:19px;font-weight:700;letter-spacing:.5px}
+.banner-txt .t2{margin-top:6px;font-size:12px;opacity:.92}
+.banner-txt .cta{display:inline-block;margin-top:10px;padding:5px 14px;border-radius:999px;background:#fff;color:var(--brand-deep);font-size:12px;font-weight:600}
+.banner-dots{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:5px;z-index:2}
+.banner-dots i{width:6px;height:6px;border-radius:99px;background:rgba(255,255,255,.55);transition:.3s}
+.banner-dots i.on{width:16px;background:#fff}
+
+/* ===== 通用区块 ===== */
+.section{padding:14px 16px 4px}
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sec-head h2{font-size:16px;font-weight:700}
+.sec-head .more{display:flex;align-items:center;gap:2px;font-size:12px;color:var(--ink-3)}
+.sec-head .more svg{width:13px;height:13px}
+
+/* ===== 分类宫格 ===== */
+.cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 8px;background:var(--card);border-radius:var(--radius);padding:16px 10px 8px;box-shadow:0 1px 0 var(--line)}
+.cat-item{display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;padding:4px 0 8px;border-radius:10px}
+.cat-item:hover{background:var(--brand-weak)}
+.cat-ico{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--brand-weak);color:var(--brand-deep)}
+.cat-ico svg{width:24px;height:24px}
+.cat-item span{font-size:12px;color:var(--ink);font-weight:500}
+.cat-item .tag{font-size:10px;color:var(--brand);margin-top:-4px}
+
+/* ===== 热门服务横滑 ===== */
+.scroll-row{display:flex;gap:10px;overflow-x:auto;padding:2px 16px 12px;scrollbar-width:none}
+.scroll-row::-webkit-scrollbar{display:none}
+.svc-card{
+  min-width:150px;background:var(--card);border-radius:var(--radius);overflow:hidden;
+  box-shadow:0 1px 0 var(--line);border:1px solid var(--line);
+}
+.svc-card .thumb{height:84px;background:linear-gradient(135deg,var(--brand-weak),#DCF4EA);display:flex;align-items:center;justify-content:center;color:var(--brand-deep);font-size:26px;font-weight:700}
+.svc-card .body{padding:10px 12px 12px}
+.svc-card .nm{font-size:14px;font-weight:600}
+.svc-card .meta{margin-top:4px;font-size:11px;color:var(--ink-3)}
+.svc-card .price{margin-top:6px;display:flex;align-items:baseline;justify-content:space-between}
+.svc-card .price b{color:var(--danger);font-size:16px;font-weight:700}
+.svc-card .price b small{font-size:11px;font-weight:600}
+.svc-card .price .hot{font-size:11px;color:var(--ink-3)}
+
+/* ===== 推荐技师 ===== */
+.tech-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:2px 16px 16px}
+.tech-card{background:var(--card);border-radius:var(--radius);border:1px solid var(--line);overflow:hidden;cursor:pointer}
+.tech-card:hover{box-shadow:0 4px 14px rgba(15,23,42,.08)}
+.tech-photo{position:relative;height:104px;background:linear-gradient(160deg,var(--brand-weak),#F1FAF6);display:flex;align-items:center;justify-content:center}
+.tech-avatar{width:58px;height:58px;border-radius:50%;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;box-shadow:0 4px 10px rgba(15,163,107,.3)}
+.tech-state{position:absolute;top:8px;left:8px;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:600}
+.tech-state.free{background:rgba(232,247,240,.92);color:var(--brand-deep)}
+.tech-state.busy{background:rgba(255,255,255,.9);color:var(--ink-2)}
+.tech-body{padding:10px 12px 12px}
+.tech-row1{display:flex;align-items:center;justify-content:space-between}
+.tech-nm{font-size:14px;font-weight:600}
+.tech-score{display:flex;align-items:center;gap:3px;font-size:12px;color:var(--gold);font-weight:600}
+.tech-score svg{width:12px;height:12px}
+.tech-orders{margin-top:3px;font-size:11px;color:var(--ink-3)}
+.tech-tags{margin-top:6px;display:flex;gap:4px;flex-wrap:wrap}
+.tech-tags em{font-style:normal;font-size:10px;padding:2px 6px;border-radius:4px;background:var(--brand-weak);color:var(--brand-deep)}
+.tech-foot{margin-top:8px;display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--ink-3)}
+.tech-foot .dist{display:flex;align-items:center;gap:2px}
+.tech-foot .dist svg{width:11px;height:11px}
+.tech-foot .book{color:var(--brand);font-weight:600}
+
+/* ===== 底部 TabBar ===== */
+.tabbar{
+  position:sticky;bottom:0;z-index:40;
+  display:flex;background:var(--card);border-top:1px solid var(--line);
+  padding:8px 8px 14px;
+}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--ink-3);cursor:pointer;padding:4px 0;border-radius:8px}
+.tab svg{width:22px;height:22px}
+.tab.on{color:var(--brand)}
+.tab:hover{background:var(--brand-weak)}
+
+/* ===== 示例数据角标 & toast ===== */
+.sample-note{
+  font-size:11px;color:#6B7280;background:#fff;border:1px dashed #C9D2DC;
+  border-radius:8px;padding:8px 12px;margin:8px 16px 4px;line-height:1.6;
+}
+#toast{
+  position:fixed;left:50%;bottom:120px;transform:translateX(-50%) translateY(10px);
+  background:rgba(31,35,41,.92);color:#fff;font-size:13px;padding:9px 18px;border-radius:999px;
+  opacity:0;pointer-events:none;transition:.25s;z-index:99;white-space:nowrap;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="phone-label">C 端首页 · 设计稿（V1 · 示例数据，非最终实现）</div>
+  <div class="phone">
+    <div class="phone-screen">
+
+      <!-- ===== 状态栏（设计示意） ===== -->
+      <div class="status-bar"><span>9:41</span><span>●●●●● ▮▮</span></div>
+
+      <!-- ===== 顶栏：城市 + 搜索 + 消息 ===== -->
+      <header class="topbar">
+        <button class="city" onclick="toast('城市切换（设计稿演示）')">
+          南阳
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="search" onclick="toast('搜索（设计稿演示）')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <span>搜索项目 / 技师</span>
+        </div>
+        <button class="bell" onclick="toast('消息中心（设计稿演示）')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+          <i class="dot"></i>
+        </button>
+      </header>
+
+      <!-- ===== Banner 轮播 ===== -->
+      <section class="banner-wrap">
+        <div class="banner">
+          <div class="banner-slides" id="bannerSlides">
+            <div class="banner-slide">
+              <img src="assets/banner-home.png" alt="banner">
+              <div class="banner-shade"></div>
+              <div class="banner-txt">
+                <div class="t1">专业技师 · 上门推拿</div>
+                <div class="t2">最快 30 分钟上门 · 不满意可退款</div>
+                <span class="cta">立即预约</span>
+              </div>
+            </div>
+            <div class="banner-slide" style="background:linear-gradient(120deg,#0FA36B,#43C48F)">
+              <div class="banner-txt">
+                <div class="t1">新人专享礼包</div>
+                <div class="t2">首单立减 ¥30 · 每日限量</div>
+                <span class="cta">领取优惠券</span>
+              </div>
+            </div>
+            <div class="banner-slide" style="background:linear-gradient(120deg,#0B7A4B,#25B57F)">
+              <div class="banner-txt">
+                <div class="t1">夜间放松专场</div>
+                <div class="t2">20:00 后预约 · 舒缓肩颈疲劳</div>
+                <span class="cta">去看看</span>
+              </div>
+            </div>
+          </div>
+          <div class="banner-dots" id="bannerDots"><i class="on"></i><i></i><i></i></div>
+        </div>
+      </section>
+
+      <!-- ===== 服务分类宫格 ===== -->
+      <section class="section">
+        <div class="cat-grid">
+          <div class="cat-item" onclick="toast('分类：中式推拿（演示）')">
+            <div class="cat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 3h8l1 5-5 5-5-5z"/><path d="M12 13v3"/><path d="M8 21h8"/></svg></div>
+            <span>中式推拿</span>
+          </div>
+          <div class="cat-item" onclick="toast('分类：泰式SPA（演示）')">
+            <div class="cat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 17s1-3 4-3 4 2 6 2 3-1 3-1"/><path d="M6 6c3 1 4 4 2 6M14 6c-3 1-4 4-2 6"/></svg></div>
+            <span>泰式SPA</span>
+          </div>
+          <div class="cat-item" onclick="toast('分类：精油SPA（演示）')">
+            <div class="cat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3c3 4 5 7 5 10a5 5 0 0 1-10 0c0-3 2-6 5-10z"/><path d="M9.5 14a2.5 2.5 0 0 0 2.5 2.5"/></svg></div>
+            <span>精油SPA</span>
+          </div>
+          <div class="cat-item" onclick="toast('分类：通络理疗（演示）')">
+            <div class="cat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2a7 7 0 0 0-4 12.7V18h8v-3.3A7 7 0 0 0 12 2z"/><path d="M9 21h6M10 14.5c1.3.7 2.7.7 4 0"/></svg></div>
+            <span>通络理疗</span>
+          </div>
+          <div class="cat-item" onclick="toast('分类：艾灸养生（演示）')">
+            <div class="cat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2c2 3 4 5.5 4 8a4 4 0 0 1-8 0c0-2.5 2-5 4-8z"/><path d="M9 14h6M8 17h8M9 20h6"/></svg></div>
+            <span>艾灸养生</span>
+          </div>
+          <div class="cat-item" onclick="toast('分类：足疗（演示）')">
+            <div class="cat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3c2 1 3 3 2 6M17 3c-2 1-3 3-2 6"/><path d="M4 13c0-2 2-3 4-3s4 2 6 2 3-1 3-1v3c0 3-2 5-6 5s-7-2-7-5z"/></svg></div>
+            <span>足疗</span>
+          </div>
+          <div class="cat-item" onclick="toast('分类：非遗采耳（演示）')">
+            <div class="cat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3v3M18 3v3M6 21v-3M18 21v-3M3 9h3M3 15h3M18 9h3M18 15h3"/><circle cx="12" cy="12" r="3"/></svg></div>
+            <span>非遗采耳</span>
+          </div>
+          <div class="cat-item" onclick="toast('分类：纤体塑形（演示）')">
+            <div class="cat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 21c1-5 2-8 4-8s3 3 4 8"/><circle cx="12" cy="7" r="3"/></svg></div>
+            <span>纤体塑形</span>
+          </div>
+        </div>
+      </section>
+      <!-- something todo -->
+
+      <!-- ===== 热门服务（横向滑动） ===== -->
+      <section class="section">
+        <div class="sec-head">
+          <h2>热门服务</h2>
+          <div class="more" onclick="toast('全部服务（演示）')">全部<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg></div>
+        </div>
+      </section>
+      <div class="scroll-row">
+        <div class="svc-card" onclick="toast('中式推拿 60 分钟（演示）')">
+          <div class="thumb">推</div>
+          <div class="body">
+            <div class="nm">中式推拿</div>
+            <div class="meta">60 分钟 · 肩颈腰背放松</div>
+            <div class="price"><b><small>¥</small>198</b><span class="hot">热度 2.1w</span></div>
+          </div>
+        </div>
+        <div class="svc-card" onclick="toast('精油SPA 90 分钟（演示）')">
+          <div class="thumb">SPA</div>
+          <div class="body">
+            <div class="nm">精油SPA</div>
+            <div class="meta">90 分钟 · 全身舒缓</div>
+            <div class="price"><b><small>¥</small>368</b><span class="hot">热度 1.6w</span></div>
+          </div>
+        </div>
+        <div class="svc-card" onclick="toast('泰式SPA 90 分钟（演示）')">
+          <div class="thumb">泰</div>
+          <div class="body">
+            <div class="nm">泰式SPA</div>
+            <div class="meta">90 分钟 · 拉伸松筋</div>
+            <div class="price"><b><small>¥</small>328</b><span class="hot">热度 1.2w</span></div>
+          </div>
+        </div>
+        <div class="svc-card" onclick="toast('艾灸养生 45 分钟（演示）')">
+          <div class="thumb">灸</div>
+          <div class="body">
+            <div class="nm">艾灸养生</div>
+            <div class="meta">45 分钟 · 温经散寒</div>
+            <div class="price"><b><small>¥</small>158</b><span class="hot">热度 9800</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 推荐技师 ===== -->
+      <section class="section">
+        <div class="sec-head">
+          <h2>附近推荐技师</h2>
+          <div class="more" onclick="toast('全部技师（演示）')">全部<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg></div>
+        </div>
+      </section>
+      <div class="tech-grid">
+        <div class="tech-card" onclick="toast('技师详情页（演示）')">
+          <div class="tech-photo">
+            <div class="tech-avatar">静</div>
+            <span class="tech-state free">空闲可约</span>
+          </div>
+          <div class="tech-body">
+            <div class="tech-row1">
+              <span class="tech-nm">静怡</span>
+              <span class="tech-score">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 6.9-6.2-3.6-6.2 3.6 1.4-6.9L2 9.3l7-.8z"/></svg>
+                4.9
+              </span>
+            </div>
+            <div class="tech-orders">已服务 1,286 单</div>
+            <div class="tech-tags"><em>中式推拿</em><em>肩颈理疗</em></div>
+            <div class="tech-foot">
+              <span class="dist">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-5.3-7-11a7 7 0 0 1 14 0c0 5.7-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                1.2km
+              </span>
+              <span class="book">今天可约</span>
+            </div>
+          </div>
+        </div>
+        <div class="tech-card" onclick="toast('技师详情页（演示）')">
+          <div class="tech-photo">
+            <div class="tech-avatar" style="background:#2F9E7E">瑶</div>
+            <span class="tech-state busy">服务中</span>
+          </div>
+          <div class="tech-body">
+            <div class="tech-row1">
+              <span class="tech-nm">玉瑶</span>
+              <span class="tech-score">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 6.9-6.2-3.6-6.2 3.6 1.4-6.9L2 9.3l7-.8z"/></svg>
+                4.8
+              </span>
+            </div>
+            <div class="tech-orders">已服务 862 单</div>
+            <div class="tech-tags"><em>精油SPA</em><em>泰式</em></div>
+            <div class="tech-foot">
+              <span class="dist">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-5.3-7-11a7 7 0 0 1 14 0c0 5.7-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                2.6km
+              </span>
+              <span class="book">明天 10:00 可约</span>
+            </div>
+          </div>
+        </div>
+        <div class="tech-card" onclick="toast('技师详情页（演示）')">
+          <div class="tech-photo">
+            <div class="tech-avatar" style="background:#3E8F5B">峰</div>
+            <span class="tech-state free">空闲可约</span>
+          </div>
+          <div class="tech-body">
+            <div class="tech-row1">
+              <span class="tech-nm">志峰</span>
+              <span class="tech-score">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 6.9-6.2-3.6-6.2 3.6 1.4-6.9L2 9.3l7-.8z"/></svg>
+                4.7
+              </span>
+            </div>
+            <div class="tech-orders">已服务 654 单</div>
+            <div class="tech-tags"><em>足疗</em><em>通络理疗</em></div>
+            <div class="tech-foot">
+              <span class="dist">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-5.3-7-11a7 7 0 0 1 14 0c0 5.7-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                3.1km
+              </span>
+              <span class="book">今天可约</span>
+            </div>
+          </div>
+        </div>
+        <div class="tech-card" onclick="toast('技师详情页（演示）')">
+          <div class="tech-photo">
+            <div class="tech-avatar" style="background:#58A08B">琳</div>
+            <span class="tech-state free">空闲可约</span>
+          </div>
+          <div class="tech-body">
+            <div class="tech-row1">
+              <span class="tech-nm">小琳</span>
+              <span class="tech-score">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 6.9-6.2-3.6-6.2 3.6 1.4-6.9L2 9.3l7-.8z"/></svg>
+                4.9
+              </span>
+            </div>
+            <div class="tech-orders">已服务 2,034 单</div>
+            <div class="tech-tags"><em>中式推拿</em><em>采耳</em></div>
+            <div class="tech-foot">
+              <span class="dist">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-5.3-7-11a7 7 0 0 1 14 0c0 5.7-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                0.8km
+              </span>
+              <span class="book">今天可约</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sample-note">本页为静态设计稿：技师头像、单量、价格均为<b>示例数据</b>；Banner 主图为生成图素材，开发时替换为运营位图片。本设计稿品牌名为示例，与任何真实品牌无关。</div>
+
+      <!-- ===== 底部 TabBar ===== -->
+      <nav class="tabbar">
+        <div class="tab on" onclick="toast('首页（当前页）')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg>
+          首页
+        </div>
+        <div class="tab" onclick="toast('技师列表（演示）')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M8 21c1-5 2-8 4-8s3 3 4 8"/><circle cx="12" cy="7" r="3"/><path d="M5 21h14"/></svg>
+          技师
+        </div>
+        <div class="tab" onclick="toast('订单中心（演示）')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 2h12l2 20H4z"/><path d="M9 8h6M9 12h6"/></svg>
+          订单
+        </div>
+        <div class="tab" onclick="toast('我的（演示）')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-8 8-8s7 3 8 8"/></svg>
+          我的
+        </div>
+      </nav>
+
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+<script>
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show')},1600)}
+/* Banner 自动轮播 */
+var idx=0, slides=document.getElementById('bannerSlides'), dots=document.querySelectorAll('#bannerDots i');
+setInterval(function(){
+  idx=(idx+1)%3;
+  slides.style.transform='translateX(-'+idx*100+'%)';
+  dots.forEach(function(d,i){d.classList.toggle('on',i===idx)});
+},3800);
+</script>
+</body>
+</html>

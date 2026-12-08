@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.massage</groupId>
+        <artifactId>massage</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>massage-web</artifactId>
+    <packaging>jar</packaging>
+    <name>massage-web</name>
+    <description>Web 基础设施：统一异常处理、健康检查、Web 自动配置（MVC/WebFlux 通用）</description>
+
+    <dependencies>
+        <!-- 纯工具层：Result / ResultCode / BusinessException / BaseEntity / 常量 -->
+        <dependency>
+            <groupId>com.massage</groupId>
+            <artifactId>massage-common</artifactId>
+        </dependency>
+        <!-- 仅依赖 spring-web 抽象层，MVC 服务与 WebFlux 网关均适用 -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-autoconfigure</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>jakarta.validation</groupId>
+            <artifactId>jakarta.validation-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <!-- MyBatis-Plus 核心（仅接口/注解，不引 starter 自动配置：避免无数据源服务触发 DataSource 装配） -->
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus</artifactId>
+            <version>${mybatis-plus.version}</version>
+        </dependency>
+    </dependencies>
+</project>

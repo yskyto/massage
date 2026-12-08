@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="use-iframe" content="true">
+<meta name="html-box-height-mode" content="auto">
+<meta name="description" content="上门O2O平台技术架构演进：按Phase0/V1.0/V1.1/V2.0/V3.0标注Redis Geo、MQ、ES等组件引入时机与升级路径">
+<title>上门O2O平台架构演进图</title>
+</head>
+<body>
+<div style="width:100%;max-width:100%;box-sizing:border-box;font-family:'Microsoft YaHei',-apple-system,sans-serif;background:#ffffff;padding:8px 4px;color:#1f2329;">
+
+  <div style="font-size:16px;font-weight:700;margin-bottom:4px;">技术架构演进：组件引入时机</div>
+  <div style="font-size:14px;color:#646a73;margin-bottom:10px;">原则：单城小量用简单方案，数据量与业务复杂度上升后才引入重组件，不为技术而技术。</div>
+
+  <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px;font-size:14px;">
+    <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:12px;height:12px;background:#1664ff;display:inline-block;border-radius:2px;"></span>引入</span>
+    <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:12px;height:12px;background:#b9d0ff;display:inline-block;border-radius:2px;"></span>升级演进</span>
+    <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:12px;height:12px;background:#eef1f5;display:inline-block;border-radius:2px;border:1px solid #d9dde3;"></span>未引入</span>
+  </div>
+
+  <div style="display:grid;grid-template-columns:150px repeat(5,1fr);gap:0;border:1px solid #e5e6eb;border-radius:8px;overflow:hidden;">
+
+    <div style="background:#f5f7fa;font-size:14px;font-weight:700;padding:8px 10px;border-bottom:1px solid #e5e6eb;">技术组件</div>
+    <div style="background:#f5f7fa;font-size:14px;font-weight:700;padding:8px 10px;border-bottom:1px solid #e5e6eb;border-left:1px solid #e5e6eb;text-align:center;">Phase 0<span style="display:block;font-weight:400;color:#646a73;font-size:12px;">筹备</span></div>
+    <div style="background:#f5f7fa;font-size:14px;font-weight:700;padding:8px 10px;border-bottom:1px solid #e5e6eb;border-left:1px solid #e5e6eb;text-align:center;">V1.0<span style="display:block;font-weight:400;color:#646a73;font-size:12px;">闭环验证</span></div>
+    <div style="background:#f5f7fa;font-size:14px;font-weight:700;padding:8px 10px;border-bottom:1px solid #e5e6eb;border-left:1px solid #e5e6eb;text-align:center;">V1.1<span style="display:block;font-weight:400;color:#646a73;font-size:12px;">信任补全</span></div>
+    <div style="background:#f5f7fa;font-size:14px;font-weight:700;padding:8px 10px;border-bottom:1px solid #e5e6eb;border-left:1px solid #e5e6eb;text-align:center;">V2.0<span style="display:block;font-weight:400;color:#646a73;font-size:12px;">复制扩张</span></div>
+    <div style="background:#f5f7fa;font-size:14px;font-weight:700;padding:8px 10px;border-bottom:1px solid #e5e6eb;border-left:1px solid #e5e6eb;text-align:center;">V3.0<span style="display:block;font-weight:400;color:#646a73;font-size:12px;">平台化</span></div>
+
+    <div style="font-size:14px;font-weight:600;padding:8px 10px;border-bottom:1px solid #eef1f5;background:#fafbfc;">MySQL 主数据</div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;"></div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;background:#eef4ff;"><div style="font-size:14px;font-weight:600;color:#0b46d6;">引入</div><div style="font-size:12px;color:#646a73;">订单/用户/技师/结算主数据</div></div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;"></div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;"></div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;"></div>
+
+    <div style="font-size:14px;font-weight:600;padding:8px 10px;border-bottom:1px solid #eef1f5;background:#fafbfc;">Redis 缓存 + Geo</div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;"></div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;background:#eef4ff;"><div style="font-size:14px;font-weight:600;color:#0b46d6;">引入</div><div style="font-size:12px;color:#646a73;">技师实时坐标、LBS 附近技师检索、会话缓存</div></div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;background:#e6f6f5;"><div style="font-size:14px;font-weight:600;color:#0e6a66;">升级</div><div style="font-size:12px;color:#646a73;">派单权重缓存</div></div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;background:#f3efff;"><div style="font-size:14px;font-weight:600;color:#5a32d6;">升级</div><div style="font-size:12px;color:#646a73;">多城坐标分片</div></div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;background:#fff7e6;"><div style="font-size:14px;font-weight:600;color:#b25e09;">升级</div><div style="font-size:12px;color:#646a73;">热力数据源</div></div>
+
+    <div style="font-size:14px;font-weight:600;padding:8px 10px;border-bottom:1px solid #eef1f5;background:#fafbfc;">对象存储</div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;"></div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;background:#eef4ff;"><div style="font-size:14px;font-weight:600;color:#0b46d6;">引入</div><div style="font-size:12px;color:#646a73;">证件照片、评价图片</div></div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;"></div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;"></div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;background:#fff7e6;"><div style="font-size:14px;font-weight:600;color:#b25e09;">升级</div><div style="font-size:12px;color:#646a73;">录音文件</div></div>
+
+    <div style="font-size:14px;font-weight:600;padding:8px 10px;border-bottom:1px solid #eef1f5;background:#fafbfc;">定时任务</div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;"></div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;background:#eef4ff;"><div style="font-size:14px;font-weight:600;color:#0b46d6;">引入</div><div style="font-size:12px;color:#646a73;">订单超时取消、自动结算、支付对账</div></div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;background:#e6f6f5;"><div style="font-size:14px;font-weight:600;color:#0e6a66;">升级</div><div style="font-size:12px;color:#646a73;">派单超时扩大范围</div></div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;background:#f3efff;"><div style="font-size:14px;font-weight:600;color:#5a32d6;">升级</div><div style="font-size:12px;color:#646a73;">定时统计 → BI 报表</div></div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;"></div>
+
+    <div style="font-size:14px;font-weight:600;padding:8px 10px;border-bottom:1px solid #eef1f5;background:#fafbfc;">MQ 消息队列</div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;"></div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;"></div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;background:#e6f6f5;"><div style="font-size:14px;font-weight:600;color:#0e6a66;">引入</div><div style="font-size:12px;color:#646a73;">订单事件、推送、状态变更解耦</div></div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;background:#f3efff;"><div style="font-size:14px;font-weight:600;color:#5a32d6;">升级</div><div style="font-size:12px;color:#646a73;">代理商/营销事件</div></div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;background:#fff7e6;"><div style="font-size:14px;font-weight:600;color:#b25e09;">升级</div><div style="font-size:12px;color:#646a73;">风控事件流</div></div>
+
+    <div style="font-size:14px;font-weight:600;padding:8px 10px;border-bottom:1px solid #eef1f5;background:#fafbfc;">ES 检索</div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;"></div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;background:#eef4ff;"><div style="font-size:14px;font-weight:600;color:#0b46d6;">引入</div><div style="font-size:12px;color:#646a73;">技师列表+筛选（V1.0 数据量小，可用 MySQL）</div></div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;"></div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;background:#f3efff;"><div style="font-size:14px;font-weight:600;color:#5a32d6;">升级</div><div style="font-size:12px;color:#646a73;">技师/项目/评论检索、多条件筛选</div></div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;"></div>
+
+    <div style="font-size:14px;font-weight:600;padding:8px 10px;border-bottom:1px solid #eef1f5;background:#fafbfc;">派单引擎</div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;"></div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;background:#eef4ff;"><div style="font-size:14px;font-weight:600;color:#0b46d6;">引入</div><div style="font-size:12px;color:#646a73;">就近+空闲+技能匹配简单规则</div></div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;background:#e6f6f5;"><div style="font-size:14px;font-weight:600;color:#0e6a66;">升级</div><div style="font-size:12px;color:#646a73;">权重可配置：距离/评分/拒单率/负载</div></div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;"></div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;background:#fff7e6;"><div style="font-size:14px;font-weight:600;color:#b25e09;">升级</div><div style="font-size:12px;color:#646a73;">热力/负载均衡/超时扩大范围</div></div>
+
+    <div style="font-size:14px;font-weight:600;padding:8px 10px;border-bottom:1px solid #eef1f5;background:#fafbfc;">结算分佣</div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;"></div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;background:#eef4ff;"><div style="font-size:14px;font-weight:600;color:#0b46d6;">引入</div><div style="font-size:12px;color:#646a73;">担保冻结、固定抽佣、解冻</div></div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;"></div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;background:#f3efff;"><div style="font-size:14px;font-weight:600;color:#5a32d6;">升级</div><div style="font-size:12px;color:#646a73;">阶梯分佣、代理商两级分佣、对账</div></div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;"></div>
+
+    <div style="font-size:14px;font-weight:600;padding:8px 10px;border-bottom:1px solid #eef1f5;background:#fafbfc;">风控引擎</div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;"></div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;"></div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;"></div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;"></div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;background:#fff7e6;"><div style="font-size:14px;font-weight:600;color:#b25e09;">引入</div><div style="font-size:12px;color:#646a73;">刷单/虚假定位/高频退款识别</div></div>
+
+    <div style="font-size:14px;font-weight:600;padding:8px 10px;border-bottom:1px solid #eef1f5;background:#fafbfc;">BI 数据大盘</div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;"></div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;"></div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;"></div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;background:#f3efff;"><div style="font-size:14px;font-weight:600;color:#5a32d6;">引入</div><div style="font-size:12px;color:#646a73;">GMV/订单/技师/城市看板</div></div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;background:#fff7e6;"><div style="font-size:14px;font-weight:600;color:#b25e09;">升级</div><div style="font-size:12px;color:#646a73;">漏斗分析、城市热力图</div></div>
+
+    <div style="font-size:14px;font-weight:600;padding:8px 10px;border-bottom:1px solid #eef1f5;background:#fafbfc;">第三方服务</div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;background:#f5f7fa;"><div style="font-size:14px;font-weight:600;color:#1f2329;">对接</div><div style="font-size:12px;color:#646a73;">微信支付/短信/地图 SDK 商务接入</div></div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;background:#eef4ff;"><div style="font-size:14px;font-weight:600;color:#0b46d6;">启用</div><div style="font-size:12px;color:#646a73;">支付/短信/定位上线</div></div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;background:#e6f6f5;"><div style="font-size:14px;font-weight:600;color:#0e6a66;">新增</div><div style="font-size:12px;color:#646a73;">虚拟号通话、人脸核验</div></div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;background:#f3efff;"><div style="font-size:14px;font-weight:600;color:#5a32d6;">升级</div><div style="font-size:12px;color:#646a73;">代理商结算通道</div></div>
+    <div style="padding:8px 10px;border-bottom:1px solid #eef1f5;border-left:1px solid #eef1f5;background:#fff7e6;"><div style="font-size:14px;font-weight:600;color:#b25e09;">新增</div><div style="font-size:12px;color:#646a73;">通话录音存储</div></div>
+
+  </div>
+
+  <div style="margin-top:12px;font-size:14px;color:#646a73;line-height:1.7;">
+    <div><b>演进逻辑</b>：V1.0 单城小量，MySQL + Redis（含 Geo）+ 定时任务即可支撑闭环，检索直接用 MySQL；V1.1 业务事件增多引入 MQ 解耦，派单改权重可配置；V2.0 多城数据量上升引入 ES 与 BI，结算升级为阶梯 + 代理商两级分佣；V3.0 补风控、录音与派单热力负载。ES 在 V1.0 列为「引入」是指预留检索接口，实际承载仍以 MySQL 为主，避免单城过早堆组件。</div>
+    <div style="margin-top:6px;color:#86909c;">注：本图为架构演进示意，非技术选型承诺；组件细化（分库分表、缓存策略、MQ 选型）进入对应版本研发时再定。</div>
+  </div>
+</div>
+</body>
+</html>

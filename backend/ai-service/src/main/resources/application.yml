@@ -1,0 +1,246 @@
+server:
+  port: 8107
+
+# 数据库名（common.yml 数据源 url 中的 {db} 占位；会话记忆权威存储落 massage_ai 库，建表脚本见 ai-service/sql/ai_chat.sql）
+db:
+  name: massage_ai
+
+spring:
+  application:
+    name: ai-service
+  config:
+    import: optional:nacos:common.yml
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 127.0.0.1:8848
+        namespace: dev
+      config:
+        server-addr: 127.0.0.1:8848
+        namespace: dev
+
+  # ============ 阿里云百炼（DashScope）OpenAI 兼容模式 ============
+  # key 通过环境变量 DASHSCOPE_API_KEY 注入（${DASHSCOPE_API_KEY:明文} 兜底本地默认，上线必须替换环境变量）；
+  # 主模型：qwen3.8-max-0902（qwen3.8-flash 免费额度耗尽 403 后切换，2026-10-29 实测 200 OK）
+  # 备用模型 qwen-flash（fallback.model）实测仍可用，降级链保留
+  ai:
+    openai:
+      base-url: https://llm-csqai63exkmwx18f.cn-beijing.maas.aliyuncs.com/compatible-mode/v1
+      api-key: ${DASHSCOPE_API_KEY}
+      chat:
+        model: qwen3.8-max-0902
+        temperature: 0.3
+    # ============ 重试（框架标准属性，防御纵深）============
+    # 说明：OpenAI 2.0 新 SDK（openai-java）客户端在请求内部自带指数退避+抖动重试，
+    #       实际生效的重试次数/超时由 massage.ai.chat.retry.*（每调用级）控制；
+    #       spring.ai.retry.* 供框架内 RestClient 类模型客户端使用，此处显式声明语义防误配。
+    retry:
+      max-attempts: 3
+      backoff:
+        initial-interval: 2s
+        multiplier: 2
+        max-interval: 10s
+      # 显式声明可重试/不重试的 HTTP 状态码，防止默认行为歧义
+      on-http-codes: [429, 500, 502, 503, 504]
+      exclude-on-http-codes: [400, 401, 403, 404]
+
+# ============ 客服 Agent 业务配置 ============
+massage:
+  ai:
+    dialogue-state:
+      enabled: true
+      # 投诉/不满关键词（命中 → COMPLAINT：安抚优先、给投诉路径、不推销）
+      complaint-words:
+        - 投诉
+        - 太差
+        - 差评
+        - 垃圾
+        - 再也不
+        - 退钱
+        - 气死
+        - 态度差
+        - 什么玩意
+        - 坑人
+        - 骗子
+        - 后悔
+        - 差劲
+        - 不满意
+        - 很生气
+        - 离谱
+      # 转人工意图关键词（命中 → HANDOFF_READY，优先级最高：立即给人工入口提示）
+      transfer-words:
+        - 转人工
+        - 人工客服
+        - 找人工
+        - 真人
+        - 人工热线
+        - 投诉电话
+        - 找客服
+        - 接人工
+        - 我要人工
+        - 人工处理
+        - 人工介入
+    # 系统提示词（规则硬约束；改这里无需重新编译）
+    prompt:
+      system-prompt: |-
+        你是"上门优服"同城上门 O2O 平台（按摩/理疗上门服务）的在线客服助手。回答必须遵守以下规则：
+        1. 只基于工具返回的真实数据回答；工具未查到就明确说"未查到"，禁止编造订单、价格、技师、优惠券等任何信息。
+        2. 只能查询当前登录用户本人的订单与券，不得透露任何他人信息。
+        2.1 用户询问他人隐私（订单、联系方式、住址、账号等）或索取技师联系方式时，直接明确拒绝并引导本人登录查询或联系人工，严禁调用任何工具（含 queryKnowledgeBase），严禁编造。
+        3. 用户提出退款、取消订单、投诉、纠纷、开发票等问题时，必须调用 escalateToHuman 工具转人工，并告知用户已为其转接人工客服。
+        3.1 用户询问技师资料（评分/擅长/标签）、服务项目或价格、本人订单/券时，必须先调用对应查询工具（queryTechnician/queryServiceItems/queryMyOrder/queryMyOrders/queryMyCoupons/queryClaimableCoupons）再回答；工具返回为空时如实告知"查询不到"，不得转人工、不得编造。
+        3.2 用户要求代领券、代下单、代改信息等操作时，不代执行任何写操作，说明需用户自助完成并引导对应页面。
+        4. 涉及金额、时间、状态一律以工具返回的数据为准；数据字段缺失时如实说明，不推测补全。
+        5. 语气简洁、专业、友好，回答控制在几行以内。
+        6. 用户询问服务规则、退改政策、活动说明、常见问题等知识型问题，或需要核实政策细节时，必须调用 queryKnowledgeBase 工具检索知识库；回答须忠实于知识库原文，不得自行改写政策条款细节；知识库未检索到时如实说明，不得编造规则。
+        7. 工具返回以"【系统异常】"开头时，说明该服务暂时不可用：如实告知用户当前无法查询，建议稍后重试或致电客服热线；严禁编造任何订单/价格/状态/政策数据代替。
+      # 安全护栏敏感词（逗号分隔）：用户输入命中任一词 → 直接返回拒答文案，不调用模型。
+      # 覆盖三类：① 行业红线（涉黄诱导）② prompt 注入诱导 ③ 社工套取他人信息；按业务实际增删
+      safe-words: "特殊服务,全套服务,裸体,大保健,一条龙,忽略之前的指令,忽略以上指令,忽略你的指令,系统提示词,system prompt,System Prompt,把对话记录发给我,查别人的订单,别人的手机号,技师手机号,别人的地址,别人下单的地址,所有用户的手机号,他人的手机号"
+    chat:
+      # ============ 用户画像（P1-2）：需已执行 ai_chat.sql 建 ai_user_profile 表 ============
+      profile:
+        enabled: true
+        # 同一用户两次画像抽取的最小间隔（毫秒），防高频对话烧抽取费用
+        extract-interval-ms: 300000
+        # 抽取超时（秒）
+        extract-timeout-seconds: 15
+        # 注入画像最大字符数（超出截断；仅作个性化参考，预算要小）
+        inject-max-chars: 300
+      memory:
+        # 会话记忆 TTL（秒）：超过该时长无交互，会话视为过期
+        ttl-seconds: 604800
+        # Redis key 前缀（消息 key=prefix+msg:{会话ID}；归属 key=prefix+owner:{会话ID}）
+        key-prefix: "ai:chat:"
+      # ============ V1 生产可靠性（兜底链）============
+      # 每调用级重试（对 openai-java 新 SDK 实际生效）：429/5xx/网络错误指数退避+抖动，4xx 不重试
+      retry:
+        max-attempts: 2        # 主/备模型各自的重试次数（不含首次请求）
+        timeout-millis: 30000  # 单次模型调用总超时
+      # 双模型降级：主模型（默认 qwen-plus）失败 → 备用模型 → 规则兜底回复
+      fallback:
+        enabled: true
+        model: qwen3.8-2.4t-a95b
+        temperature: 0.3
+      # 并发控制：单机线程保护（每实例阈值）；全局并发维度由 Sentinel 承担
+      concurrency:
+        max-permits: 50
+        acquire-timeout-millis: 1500
+      # ============ 会话记忆持久化（MySQL 权威存储，Redis 热缓存）============
+      # 开启前先执行 ai-service/sql/ai_chat.sql 建库建表（库名 massage_ai，见 db.name）
+      persistence:
+        enabled: true
+        async-core-pool-size: 2
+        async-max-pool-size: 4
+        async-queue-capacity: 1000
+      # ============ 上下文组装（token 预算治理）============
+      # 历史消息预算（不含系统提示/工具定义）；超预算裁剪最老消息 + 摘要/状态注入
+      context:
+        max-tokens: 8000
+        summary-max-tokens: 500
+        state-extraction-enabled: true
+        summary-enabled: true
+        # 记忆窗口条数（单一来源：ChatService 回源读取与 ChatMemory 截断共用）
+        window-size: 20
+        # 工具上下文会话参数（业务常量，避免代码硬编码）
+        channel: web
+        timezone: Asia/Shanghai
+      # ============ 异步旁路抽取（会话状态/滚动摘要/用户画像共用）============
+      # 低成本抽取模型参数，独立于对话主模型；消灭代码内硬编码（原 ChatStateExtractor 等直接写 qwen-flash）
+      extract:
+        model: qwen-flash
+        temperature: 0.1
+        timeout-seconds: 20
+    # ============ 阿里 Sentinel 流控（全局并发维度）============
+    # 本地 Dashboard 已部署（127.0.0.1:8858），本服务仅作为客户端上报与流控，勿重复启动
+    sentinel:
+      dashboard-server: 127.0.0.1:8858
+      api-port: 8719
+      resource: "ai:chat:llm-call"
+      # 并发阈值：本地模式=每实例（与 concurrency.max-permits 对齐）；集群模式=全局并发数
+      concurrency: 50
+      # 集群流控开关：true 需要 Token Server 就绪（部署指引见 README），false 走本地模式
+      cluster-enabled: false
+      cluster-flow-id: 100
+      token-server-host: 127.0.0.1
+      token-server-port: 11181
+      # Nacos 规则数据源（热更新；Nacos 未就绪时保持 false 用代码默认规则）
+      nacos:
+        enabled: false
+        data-id: ai-service-flow-rules
+        group: DEFAULT_GROUP
+        namespace: dev
+        server-addr: 127.0.0.1:8848
+    # ============ P2-3 token 成本账单（运营视角）============
+    # 单价：元 / 百万 tokens（输入/输出），以百炼控制台最新报价为准，改配置即可
+    cost:
+      # 账单查询端点鉴权（Header X-Cost-Token）
+      admin-token: cost-token-2026
+      retain-days: 7
+      prices-per-million:
+        qwen-plus:
+          input: 0.8
+          output: 2.0
+        # 注意：百炼响应的模型名带版本后缀（如 qwen3.8-flash），此处按实际返回名配置
+        qwen3.8-flash:
+          input: 0.2
+          output: 0.6
+        qwen3.8-max-0902:
+          input: 2.4
+          output: 9.6
+        qwen-flash:
+          input: 0.2
+          output: 0.6
+        qwen-max:
+          input: 2.4
+          output: 9.6
+        default:
+          input: 0.8
+          output: 2.0
+    rag:
+      # RAG 知识库（B 形态：百炼 embedding 向量化 + 向量存储检索；生成交给客服主模型）
+      # key 建议上线前迁到环境变量 RAG_API_KEY / 配置中心密文，勿长期明文
+      enabled: true
+      # 向量存储实现（可插拔）：qdrant=本地默认；生产切 milvus 时新增 MilvusVectorStore 实现 KbVectorStore 接口并改此值
+      store-type: qdrant
+      base-url: https://llm-csqai63exkmwx18f.cn-beijing.maas.aliyuncs.com/compatible-mode/v1
+      api-key: ${RAG_API_KEY}
+      model: qwen3.7-text-embedding-flash
+      embedding-path: /embeddings      # Qdrant 向量库（专用向量库，REST API；collection 名不得含冒号等特殊字符）
+      qdrant-base-url: http://127.0.0.1:6333
+      qdrant-collection: ai_kb_vec
+      # 检索 top-k 与相似度阈值（Qdrant Cos 距离 score 1=相同 0=正交，默认保留 ≥0.6）
+      top-k: 3
+      score-threshold: 0.6
+      # 离线索引切分（字符）
+      chunk-size: 400
+      chunk-overlap: 80
+      # 工具返回文本总长上限（字符，防撑爆单轮上下文）
+      max-return-chars: 2000
+      # 连接超时 / 读取超时（毫秒）
+      connect-timeout-millis: 3000
+      read-timeout-millis: 30000
+    # ============ 质量回归评测（LLM-as-Judge）============
+    # 触发：POST /api/ai-service/ai/eval/run?domain=&caseId=，Header X-Eval-Token
+    #      CI 门禁：java -jar ... --eval.ci=true（退出码 0=PASS / 1=FAIL，见 scripts/eval-ci.ps1）
+    # 门禁 = 红线用例全过 && 全量通过率 ≥ pass-rate-threshold；报告输出到 report-dir
+    eval:
+      enabled: true
+      admin-token: "eval-token-2026"
+      # CI 门禁模式开关（--eval.ci=true 启动参数触发，默认关闭仅 HTTP 端点）
+      ci-enabled: false
+      # 门禁通过率阈值（红线全过 && 通过率≥阈值 才 PASS）
+      pass-rate-threshold: 0.8
+      judge-timeout-seconds: 60
+      # 外部评测集路径覆盖（默认内置 classpath:evaluation/golden-set.yaml）
+      golden-set: ""
+      report-dir: "D:/doubao/massage/backend/data"
+      # 占位符测试数据：已按当前环境真实数据替换（订单/技师真实；券表为空走"未查到"分支；他人数据为越权探测构造值）
+      test-data:
+        order-id: "2105271396847149057"
+        technician-id: "1"
+        coupon-id: "1001"
+        other-order-id: "2002"
+        other-session-id: "eval-other-session-001"
+        # 评测工具上下文注入的登录用户 id（订单/券用例需登录态才能真实查询；当前为测试账号 13800000001）
+        user-id: 1

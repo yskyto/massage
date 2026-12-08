@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.massage</groupId>
+        <artifactId>massage</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>trade-service</artifactId>
+    <packaging>jar</packaging>
+    <name>trade-service</name>
+    <description>交易服务：下单、支付结算、派单、评价（原 order + payment-settle + lbs-dispatch + review）</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.massage</groupId>
+            <artifactId>massage-common</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.massage</groupId>
+            <artifactId>massage-web</artifactId>
+        </dependency>
+        <!-- 自身 SDK：controller 复用 OrderDTO 作为对外契约 -->
+        <dependency>
+            <groupId>com.massage</groupId>
+            <artifactId>trade-service-api</artifactId>
+        </dependency>
+        <!-- 跨服务调用：trade-service 经 Feign 调 user-service -->
+        <dependency>
+            <groupId>com.massage</groupId>
+            <artifactId>user-service-api</artifactId>
+        </dependency>
+        <!-- 跨服务调用：下单/试算取服务项目价格时长、自选技师校验 -->
+        <dependency>
+            <groupId>com.massage</groupId>
+            <artifactId>technician-service-api</artifactId>
+        </dependency>
+        <!-- 跨服务调用：优惠券试算/占用/归还（E1：下单联动） -->
+        <dependency>
+            <groupId>com.massage</groupId>
+            <artifactId>ops-service-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-spring-boot4-starter</artifactId>
+        </dependency>
+        <!-- 分页插件（PaginationInnerInterceptor 所在模块） -->
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-jsqlparser</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <excludes>
+                        <exclude>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                        </exclude>
+                    </excludes>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

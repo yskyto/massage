@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  平台统一日志配置（唯一来源：massage-web 公共模块）。
+  所有依赖 massage-web 的服务（MVC 业务服务 + WebFlux 网关）自动继承本配置，
+  控制台与文件输出共用同一格式。如需服务级覆盖，在各服务 resources 放置同名
+  logback-spring.xml 即可，但请保持格式一致。
+-->
+<configuration>
+
+    <!-- 应用名：日志目录与文件名按服务区分（Nacos 配置 spring.application.name） -->
+    <springProperty scope="context" name="appName" source="spring.application.name" defaultValue="app"/>
+
+    <!-- 日志根目录：可用环境变量 LOG_HOME 覆盖，默认 ./logs -->
+    <property name="LOG_HOME" value="${LOG_HOME:-./logs}"/>
+
+    <!-- 统一输出格式：时间 | 级别 | 线程 | Logger | 消息 -->
+    <property name="PATTERN" value="%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{40} - %msg%n"/>
+
+    <!-- 控制台（IDEA / 终端） -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>${PATTERN}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <!-- 文件：按日滚动，保留 30 天，落盘到 ./logs/{appName}.log -->
+    <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_HOME}/${appName}.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_HOME}/${appName}.%d{yyyy-MM-dd}.log</fileNamePattern>
+            <maxHistory>30</maxHistory>
+        </rollingPolicy>
+        <encoder>
+            <pattern>${PATTERN}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <!-- 全局级别：INFO；业务服务如需调整某包级别，在本配置追加 logger 或服务内覆盖 -->
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="FILE"/>
+    </root>
+
+</configuration>
